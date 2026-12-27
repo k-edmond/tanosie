@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TANOSIE · Admin</title>
+<style>
+:root{--green:#557b59;--deep:#31563d;--cream:#f7f5eb;--ink:#334438;--muted:#788579}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f7f5eb,#edf2e8);font-family:Inter,"Noto Sans KR","Microsoft YaHei",sans-serif;color:var(--ink);padding:28px}
+main{max-width:1000px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:2px;color:var(--deep);font-size:22px}.sub{color:var(--muted);font-size:13px}.card{background:#fffefa;border:1px solid #e8eadf;border-radius:20px;padding:24px;margin-top:20px;box-shadow:0 12px 35px #405b3c10}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.tile{background:#f7f8f2;border-radius:14px;padding:18px}.tile strong{display:block;font-size:22px;color:var(--deep)}button{border:0;border-radius:11px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e9eee4;color:var(--deep)}#status{color:var(--muted);font-size:13px;line-height:1.7}a{color:var(--green)}
+</style></head><body><main>
+<div class="top"><div><div class="brand">TANOSIE · ADMIN</div><div class="sub">가족 마을 관리 센터 · 家庭村庄管理中心</div></div><div><button class="secondary" id="home">홈으로</button> <button id="logout">로그아웃</button></div></div>
+<section class="card"><h2>관리자 대시보드</h2><p id="status">관리자 권한을 확인하고 있습니다…</p>
+<div class="grid"><div class="tile"><span class="sub">관리자 계정</span><strong>tanosie</strong><span class="sub">최고 관리자</span></div><div class="tile"><span class="sub">가족 계정</span><strong>8</strong><span class="sub">계정 생성 기능 준비 중</span></div><div class="tile"><span class="sub">포인트·마을</span><strong>준비 중</strong><span class="sub">다음 개발 단계</span></div></div></section>
+<section class="card"><h2>가족 계정 관리</h2><p>8개 가족의 로그인 ID와 비밀번호를 이곳에서 생성하고 재설정할 수 있도록 연결합니다.</p><div id="families" class="sub">가족 계정은 관리자 인증 및 계정 생성 기능을 완성한 뒤 표시됩니다.</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
+(async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){location.href='index.html';return}
+const {data:role,error}=await sb.from('app_users').select('role').eq('user_id',user.id).single();
+if(error||role?.role!=='admin'){await sb.auth.signOut();location.href='index.html';return}
+document.getElementById('status').textContent='관리자 인증 완료. 계정 생성 및 재설정 기능을 연결할 준비가 되었습니다.';
+})();
+document.getElementById('logout').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
+document.getElementById('home').onclick=()=>location.href='index.html';
+</script></body></html>
