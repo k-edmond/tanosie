@@ -10,13 +10,13 @@ main{max-width:1000px;margin:auto}.top{display:flex;justify-content:space-betwee
 <div class="grid"><div class="tile"><span class="sub">관리자 계정</span><strong>tanosie</strong><span class="sub">최고 관리자</span></div><div class="tile"><span class="sub">등록된 가족 계정</span><strong id="familyCount">확인 중</strong><span class="sub">현재 등록된 계정 수</span></div><div class="tile"><span class="sub">가족 계정 관리</span><strong>사용 가능</strong><span class="sub">관리자 전용 생성 기능</span></div></div></section>
 <section class="card"><h2>가족 계정 생성</h2><p>가족 로그인 ID와 표시 이름은 미리 정해 두었어. 사용할 비밀번호를 직접 입력하고 계정을 생성하면 돼. 비밀번호는 6자 이상 입력해 줘.</p>
 <div class="grid">
-<div class="account"><h3>해여니</h3><p>로그인 ID: <b>haiyan</b></p><input id="newpw-haiyan" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="해여니 비밀번호 입력"><button class="create" data-login="haiyan" data-name="해여니">haiyan 계정 생성</button><div class="msg" id="msg-haiyan"></div></div>
+<div class="account"><h3>김해연</h3><p>로그인 ID: <b>haiyan</b></p><input id="newpw-haiyan" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="김해연 비밀번호 입력"><button class="create" data-login="haiyan" data-name="김해연">haiyan 계정 생성</button><div class="msg" id="msg-haiyan"></div></div>
 <div class="account"><h3>해련</h3><p>로그인 ID: <b>hailian</b></p><input id="newpw-hailian" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="해련 비밀번호 입력"><button class="create" data-login="hailian" data-name="해련">hailian 계정 생성</button><div class="msg" id="msg-hailian"></div></div>
 </div></section>
 <section class="card"><h2>등록된 가족 계정</h2><p class="sub">Supabase에 저장된 실제 계정 목록이야.</p><div id="families" class="msg">목록을 불러오는 중…</div></section>
 <section class="card"><h2>가족별 포인트 및 로그인 기록</h2><p class="sub">관리자는 모든 가족의 로그인 이력과 포인트 적립 내역을 확인할 수 있습니다.</p><div class="grid"><div class="tile"><span class="sub">전체 누적 포인트</span><strong id="adminTotalPoints">집계 중</strong></div><div class="tile"><span class="sub">최근 로그인 기록</span><strong id="adminLoginCount">집계 중</strong></div><div class="tile"><span class="sub">오늘 로그인 가족</span><strong id="adminTodayCount">집계 중</strong></div></div><label for="adminFamilyFilter" class="sub">조회할 가족 선택</label><select id="adminFamilyFilter" style="padding:11px;border:1px solid #dfe5d8;border-radius:10px;margin:8px 0 14px;min-width:220px"><option value="all">전체 가족</option></select><h3>최근 로그인 기록</h3><div id="adminLoginLogs" class="msg">불러오는 중…</div><h3 style="margin-top:22px">최근 포인트 적립 내역</h3><div id="adminPointLogs" class="msg">불러오는 중…</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="nav.js?v=20261229"></script><script>
+<script src="i18n.js?v=20261230"></script><script src="nav.js?v=20261230"></script><script>
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
 let isAdmin=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
