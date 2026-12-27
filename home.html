@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff8ed"><title>TANOSIE · 우리 가족</title>
+<style>
+:root{--green:#638b62;--deep:#3e6548;--cream:#fff8ed;--ink:#455548;--muted:#879284;--pink:#f6d9d2;--yellow:#f8e8b9;--line:#e9ecdf}
+*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(circle at 10% 5%,#fff 0,transparent 28%),linear-gradient(135deg,#fff8ed,#edf4e8);font-family:Inter,"Noto Sans KR","Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:1120px;margin:auto}.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:30px 34px;border-radius:28px;background:linear-gradient(115deg,#e9f3df,#fff0d9);border:1px solid #e6ebdc;box-shadow:0 14px 38px #5d7a4b12}.hero h1{font-size:clamp(25px,4vw,36px);color:var(--deep);margin:8px 0}.hero p{font-size:15px;line-height:1.8;color:#758573;margin:0}.tag{font-size:12px;letter-spacing:1.5px;color:#8b9a7e;font-weight:800}.bunny{width:180px;max-width:32%;height:auto;flex:none}.sectiontitle{font-size:21px;color:var(--deep);margin:28px 0 13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stat,.tile,.panel{background:#fffefa;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px #506a4510}.stat{padding:19px 22px}.stat .label{font-size:13px;color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--deep);margin-top:8px}.menus{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.tile{display:flex;align-items:center;gap:15px;padding:20px;text-decoration:none;color:inherit;min-height:116px;transition:.18s}.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px #506a4520}.tile .emoji{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;font-size:30px;background:#eef4e7}.tile:nth-child(2) .emoji{background:#fff0e8}.tile:nth-child(3) .emoji{background:#fff5d9}.tile strong{display:block;font-size:17px;color:var(--deep);margin-bottom:5px}.tile small{font-size:12px;color:var(--muted);line-height:1.5}.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.panel{padding:22px;margin-top:15px}.panel h2{font-size:18px;color:var(--deep);margin:0 0 14px}.event{padding:11px 0;border-bottom:1px solid #edf0e7;display:flex;gap:12px;align-items:flex-start}.event:last-child{border:0}.date{min-width:76px;padding:7px 9px;border-radius:12px;background:#eef4e8;color:#527452;font-size:12px;font-weight:800;text-align:center}.event strong{display:block;font-size:14px;margin:2px 0 4px}.muted{color:var(--muted);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:10px 0}.refresh{border:0;border-radius:12px;padding:10px 14px;background:#eaf2e4;color:var(--deep);font-weight:800;cursor:pointer}.foot{text-align:center;color:#a2aa9b;font-size:11px;padding:28px 0 10px}
+@media(max-width:760px){body{padding:12px}.hero{padding:23px 20px}.bunny{width:112px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.menus{grid-template-columns:1fr 1fr}.tile{padding:15px;min-height:105px;gap:10px}.tile .emoji{width:48px;height:48px;font-size:25px}.tile strong{font-size:15px}.lower{grid-template-columns:1fr}}
+@media(max-width:440px){.menus{grid-template-columns:1fr}.tile{min-height:88px}}
+</style></head><body><main>
+<section class="hero"><div><div class="tag">TANOSIE FAMILY HOUSE</div><h1 id="welcome">우리 가족, 반가워요!</h1><p>오늘도 서로의 하루를 나누고,<br>작은 일상과 소중한 약속을 함께 기록해요 ♡</p></div>
+<svg class="bunny" viewBox="0 0 190 170" role="img" aria-label="귀여운 토끼 가족 캐릭터"><ellipse cx="94" cy="145" rx="78" ry="13" fill="#d9e6cf"/><path d="M58 64Q35 4 55 8q25 5 27 52M120 60q10-59 29-48 12 8-5 60" fill="#fff0d7" stroke="#8ba47c" stroke-width="4"/><ellipse cx="94" cy="92" rx="58" ry="55" fill="#fff2dc" stroke="#8ba47c" stroke-width="4"/><circle cx="75" cy="88" r="4" fill="#596454"/><circle cx="113" cy="88" r="4" fill="#596454"/><path d="M88 101q6 7 12 0" fill="none" stroke="#c68f83" stroke-width="3" stroke-linecap="round"/><ellipse cx="59" cy="101" rx="9" ry="5" fill="#f4c1b5"/><ellipse cx="129" cy="101" rx="9" ry="5" fill="#f4c1b5"/><path d="M26 54q-13-13-22 1 11 14 22-1M158 38q15-14 24 1-11 15-24-1" fill="#e8a6a2"/><path d="M85 36q6-18 21-11-6 5-8 15" fill="#8eb27e"/></svg></section>
+<h2 class="sectiontitle">우리 가족 메뉴</h2><section class="menus">
+<a class="tile" href="calendar.html"><span class="emoji">🗓️</span><span><strong>가족 주간 달력</strong><small>이번 주 일정 함께 보기</small></span></a>
+<a class="tile" href="family.html"><span class="emoji">💗</span><span><strong>가족 정보 · 포인트</strong><small>구성원과 포인트 내역 관리</small></span></a>
+<a class="tile" href="calendar.html#addEvent"><span class="emoji">🌷</span><span><strong>일정 등록하기</strong><small>우리 가족 약속 추가하기</small></span></a>
+</section>
+<h2 class="sectiontitle">오늘의 가족 현황</h2><section class="stats">
+<div class="stat"><span class="label">우리 가족 누적 포인트</span><strong id="points">불러오는 중</strong></div>
+<div class="stat"><span class="label">오늘 로그인 적립</span><strong id="today">확인 중</strong></div>
+<div class="stat"><span class="label">등록된 가족 구성원</span><strong id="members">확인 중</strong></div>
+</section>
+<section class="lower"><div class="panel"><h2>이번 주 가족 일정</h2><div id="events"><div class="empty">일정을 불러오고 있어요…</div></div></div><div class="panel"><h2>포인트 안내</h2><p class="muted" style="font-size:14px;line-height:1.9">가족 계정으로 하루에 처음 로그인하면 <b style="color:#527452">10점</b>이 자동 적립돼요.<br>같은 날 다시 로그인해도 중복 적립되지 않아요.</p><button class="refresh" id="refresh">새로고침</button></div></section>
+<div class="foot">A PRIVATE PLACE FOR OUR FAMILY · TANOSIE.COM</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nav.js?v=20261227"></script><script>
+const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');let user,family;const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seoulDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+function monday(date){const d=new Date(date+'T12:00:00+09:00');const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)}
+function plus(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+async function load(){const today=seoulDate(),start=monday(today),end=plus(start,6);
+ const [ledger,check,profiles,events]=await Promise.all([
+ sb.from('points_ledger').select('points').eq('family_id',family.id),
+ sb.from('family_daily_checkins').select('points').eq('family_id',family.id).eq('checkin_date',today).maybeSingle(),
+ sb.from('family_profiles').select('id').eq('family_id',family.id),
+ sb.from('family_calendar_events').select('event_date,title,family_name,start_time,all_day').gte('event_date',start).lte('event_date',end).order('event_date').order('start_time')
+ ]);
+ for(const r of [ledger,check,profiles,events])if(r.error)throw r.error;
+ $('points').textContent=(ledger.data||[]).reduce((s,x)=>s+Number(x.points||0),0).toLocaleString('ko-KR')+'점';
+ $('today').textContent=check.data?'오늘 +'+check.data.points+'점':'오늘 적립 전';
+ $('members').textContent=(profiles.data||[]).length+'명';
+ const list=events.data||[];$('events').innerHTML=list.length?list.map(e=>'<div class="event"><span class="date">'+esc(e.event_date.slice(5).replace('-','/'))+'</span><span><strong>'+esc(e.title)+'</strong><span class="muted">'+(e.all_day?'하루 종일':(e.start_time?esc(e.start_time.slice(0,5))+' · ':'시간 미정 · '))+esc(e.family_name)+'</span></span></div>').join(''):'<div class="empty">이번 주 등록된 일정이 없어요. 달력에서 첫 약속을 등록해 보세요.</div>';
+}
+(async()=>{try{const {data,error}=await sb.auth.getUser();if(error||!data.user){location.href='index.html';return}user=data.user;const {data:a,error:ae}=await sb.from('app_users').select('role,family_id').eq('user_id',user.id).single();if(ae||a?.role!=='family'||!a.family_id){location.href='index.html';return}const {data:f,error:fe}=await sb.from('families').select('id,display_name').eq('id',a.family_id).single();if(fe||!f)throw fe||new Error('가족 정보를 확인할 수 없습니다.');family=f;$('welcome').textContent=f.display_name+' 가족, 환영해요!';await load()}catch(e){$('events').textContent='정보를 불러오지 못했습니다: '+esc(e.message)}})();
+$('refresh').onclick=()=>load().catch(e=>alert(e.message));
+</script></body></html>
