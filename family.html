@@ -35,7 +35,7 @@ const dateText=v=>v?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:
 const timeText=v=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
 async function loadHome(){
  const [ledgerRes,checkRes,logsRes,profileRes]=await Promise.all([
-  sb.from('points_ledger').select('points,reason,reference_date,created_at').eq('family_id',family.id).order('created_at',{ascending:false}).limit(30),
+  sb.from('points_ledger').select('points,reason,reference_date,created_at').eq('family_id',family.id).order('created_at',{ascending:false}),
   sb.from('family_daily_checkins').select('checkin_date,points').eq('family_id',family.id).eq('checkin_date',todaySeoul()).maybeSingle(),
   sb.from('family_login_logs').select('logged_in_at,points_awarded').eq('family_id',family.id).order('logged_in_at',{ascending:false}).limit(20),
   sb.from('family_profiles').select('id,display_name,relationship,birthday').eq('family_id',family.id).order('created_at',{ascending:true})
