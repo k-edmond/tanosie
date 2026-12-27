@@ -49,7 +49,7 @@ button.secondary{background:#eeeafb;color:#5b4c9b}button.ghost{background:#f4f6e
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="i18n.js?v=20261227i"></script><script src="nav.js?v=20261227i"></script>
 <script>
-const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
+const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');window.tanosieSb=sb;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,account=null,profile=null,editingId=null,posts=[],comments=[],reactions=[];
 const tr=(ko,zh)=>window.tanosieI18n?.getLanguage?.()==='zh'?zh:ko;
