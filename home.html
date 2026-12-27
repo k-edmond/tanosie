@@ -21,7 +21,7 @@ main{max-width:1120px;margin:auto}.hero{position:relative;overflow:hidden;displa
 </section>
 <section class="lower"><div class="panel"><h2>포인트 안내</h2><p class="muted" style="font-size:14px;line-height:1.9">가족 계정으로 하루에 처음 로그인하면 <b style="color:#527452">10점</b>이 자동 적립돼요.<br>같은 날 다시 로그인해도 중복 적립되지 않아요.</p><button class="refresh" id="refresh">새로고침</button></div></section>
 <div class="foot">A PRIVATE PLACE FOR OUR FAMILY · TANOSIE.COM</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nav.js?v=20261227"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nav.js?v=20261228"></script><script>
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');let user,family,accountRole='family';const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function seoulDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 let viewYear,viewMonth,selectedDate,monthEvents=[];const pad=n=>String(n).padStart(2,'0');const iso=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);const monthName=(y,m)=>y+'년 '+m+'월';const dateLabel=s=>{const [y,m,d]=s.split('-').map(Number);return y+'년 '+m+'월 '+d+'일'};
