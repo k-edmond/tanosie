@@ -98,7 +98,7 @@ form.addEventListener('submit', async (e) => {
       const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');
       if (checkinError) console.error('Daily family check-in failed:', checkinError);
     }
-    location.href = account.role === 'admin' ? 'admin.html' : 'home.html';
+    location.href = 'home.html';
   } catch (err) {
     message.textContent = err.message || '로그인에 실패했습니다. · 登录失败。';
   } finally {
