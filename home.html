@@ -98,7 +98,7 @@ return '<span class="foodicon" title="전통 음식 그림">'+(art[icon]||icon)+
 }
 
 function seoulDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
-let viewYear,viewMonth,selectedDate,monthEvents=[],birthdayProfiles=[],birthdayAccountNames={},acrosticProfiles=[],birthdayMessages=[];
+let viewYear,viewMonth,selectedDate,monthEvents=[],birthdayProfiles=[],birthdayAccountNames={},birthdayFamilyNames={},acrosticProfiles=[],birthdayMessages=[];
 const familyAcrosticText={
 '김금옥':{ko:['김치처럼 오래 곁에 있을수록 깊은 맛이 나고','금쪽같은 잔소리도 결국 사랑이라는 걸 알게 되고','옥처럼 단단하게 우리 집 중심을 잡아주는 분'],zh:['金牌家长不是头衔，是每天操心全家的实力','今儿提醒一句、明儿叮嘱两声，句句都是爱','玉一样温润又坚定，家里有您就安心']},
 '김웅길':{ko:['김 빠진 농담도 다시 살려내고','웅장한 계획은 일단 입으로 먼저 발표하고','길은 결국 자기 방식으로 찾아내는 사람'],zh:['金点子总在聊天时突然上线','雄心壮志先说出来，行动随后就安排','吉星高照不是运气，是自己够有办法']},
@@ -186,8 +186,8 @@ async function load(){
  else{profiles=value(0).data||[];birthdayProfiles=profiles;$('members').textContent=profiles.length+'명';if(accountRole==='family'&&!accountIdentity){const me=profiles.find(p=>p.id===profileId);if(me)$('welcome').textContent=me.display_name+'님, 반가워요!'}renderBirthdays()}
  if(error(1)){showError('leaderTreeName','포인트 순위',error(1));$('leaderTreePoints').textContent='—';$('points').textContent='조회 오류'}
  else{const totals=Object.fromEntries((value(1).data||[]).map(x=>[x.profile_id,Number(x.total_points||0)]));renderTreeLeader(profiles,totals);if(accountRole==='admin')$('points').textContent='관리자';else $('points').textContent=(totals[profileId]||0).toLocaleString('ko-KR')+'점'}
- if(error(2)){birthdayFamilyNames={};showError('members','가족 목록',error(2))}
- else birthdayAccountNames=Object.fromEntries((value(2).data||[]).filter(x=>x.auth_user_id).map(x=>[x.auth_user_id,x.display_name]));
+ if(error(2)){birthdayFamilyNames={};birthdayAccountNames={};showError('members','가족 목록',error(2))}
+ else {const familyRows=value(2).data||[];birthdayFamilyNames=Object.fromEntries(familyRows.map(x=>[x.id,x.display_name]));birthdayAccountNames=Object.fromEntries(familyRows.filter(x=>x.auth_user_id).map(x=>[x.auth_user_id,x.display_name]));}
  if(error(3))showError('selectedEvents','가족 일정',error(3));
  const birthdays=profiles.flatMap(p=>birthdayOccurrences(p,viewYear).filter(x=>Number(x.date.slice(5,7))===viewMonth).map(x=>({event_date:x.date,title:'🎂 '+p.display_name+' 생일',family_name:birthdayFamilyNames[p.family_id]||'가족',start_time:null,all_day:true,location:x.label,isLunarBirthday:x.label==='음력 생일'})));
  const eventRows=error(3)?[]:(value(3).data||[]);
