@@ -4,7 +4,7 @@ const translations={
 };
 const originals=new WeakMap();let lang=localStorage.getItem('tanosie-language')||'ko';
 function translateText(s){let out=s;for(const [ko,zh] of Object.entries(translations).sort((a,b)=>b[0].length-a[0].length))out=out.split(ko).join(zh);return out.replace(/(\d{4})년/g,'$1年').replace(/(\d{1,2})월/g,'$1月').replace(/(\d{1,2})일/g,'$1日')}
-function process(root=document.body){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!n.nodeValue.trim())continue;let raw=originals.get(n);if(raw===undefined){raw=n.nodeValue;originals.set(n,raw)}n.nodeValue=lang==='zh'?translateText(raw):raw}
+function process(root=document.body){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!n.nodeValue.trim()||n.parentElement?.closest('script,style,textarea,code'))continue;let raw=originals.get(n);if(raw===undefined){raw=n.nodeValue;originals.set(n,raw)}n.nodeValue=lang==='zh'?translateText(raw):raw}
 const els=[...(root.nodeType===1?[root]:[]),...root.querySelectorAll?.('*')||[]];for(const el of els){for(const attr of ['placeholder','title','aria-label'])if(el.hasAttribute?.(attr)){const key='attr:'+attr;let raw=el.dataset[key];if(raw===undefined){raw=el.getAttribute(attr);el.dataset[key]=raw}el.setAttribute(attr,lang==='zh'?translateText(raw):raw)}}
 }
 function setLanguage(next){lang=next==='zh'?'zh':'ko';localStorage.setItem('tanosie-language',lang);document.documentElement.lang=lang==='zh'?'zh-CN':'ko';process();document.dispatchEvent(new CustomEvent('tanosie-language-change',{detail:{language:lang}}))}
