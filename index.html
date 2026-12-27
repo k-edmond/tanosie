@@ -62,7 +62,8 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
 </main>
 <script src="i18n.js?v=20261231c"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-if (window.location.search && /(?:familyId|password)=/i.test(window.location.search)) { history.replaceState(null, '', window.location.pathname + window.location.hash); }\ndocument.getElementById('languageSwitch').textContent=window.tanosieI18n?.getLanguage()==='zh'?'한국어':'中文';document.getElementById('languageSwitch').addEventListener('click',()=>window.tanosieI18n?.setLanguage(window.tanosieI18n.getLanguage()==='zh'?'ko':'zh'));document.addEventListener('tanosie-language-change',e=>{document.getElementById('languageSwitch').textContent=e.detail.language==='zh'?'한국어':'中文'});
+if (window.location.search && /(?:familyId|password)=/i.test(window.location.search)) { history.replaceState(null, '', window.location.pathname + window.location.hash); }
+document.getElementById('languageSwitch').textContent=window.tanosieI18n?.getLanguage()==='zh'?'한국어':'中文';document.getElementById('languageSwitch').addEventListener('click',()=>window.tanosieI18n?.setLanguage(window.tanosieI18n.getLanguage()==='zh'?'ko':'zh'));document.addEventListener('tanosie-language-change',e=>{document.getElementById('languageSwitch').textContent=e.detail.language==='zh'?'한국어':'中文'});
 const SUPABASE_URL = 'https://twqpipegqnznhmngzmqn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi';
 let supabaseClient = null;
@@ -78,6 +79,10 @@ form.addEventListener('submit', async (e) => {
   }
   const button = form.querySelector('button');
   button.disabled = true;
+  if (!supabaseClient) {
+    if (!window.supabase?.createClient) { message.textContent = '로그인 서비스를 불러오지 못했습니다. 페이지를 새로고침해 주세요. · 登录服务加载失败，请刷新页面。'; button.disabled = false; return; }
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
   button.textContent = '로그인 확인 중… · 正在登录…';
   message.textContent = '';
   try {
