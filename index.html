@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f5eb">
-<title>TANOSIE · Family Village</title>
+<title>TANOSIE · Family</title>
 <style>
 :root{--green:#557b59;--deep:#31563d;--orange:#e99a52;--cream:#f7f5eb;--ink:#334438;--muted:#788579}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 12%,#fffdf5 0,transparent 35%),linear-gradient(135deg,#f7f5eb,#edf2e8);font-family:Inter,"Noto Sans KR","Microsoft YaHei",sans-serif;color:var(--ink);display:grid;place-items:center;padding:28px}
@@ -42,11 +42,11 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
       <g fill="#f1c66f"><circle cx="73" cy="78" r="5"/><circle cx="365" cy="133" r="5"/><circle cx="94" cy="48" r="4"/></g>
     </svg>
   </div>
-  <div><h1>우리 가족의 작은 마을<br>八个家庭 · 一个温暖的家</h1><p>우리의 일상이 모여 행복한 마을이 되는 곳<br>让家人的每一天，都充满欢乐</p></div>
+  <div><h1>우리 가족의 일상과 성장<br>记录家人的每一天</h1><p>우리 가족의 일상과 작은 성장을 함께 기록하는 곳<br>记录家人的每一天与点滴成长</p></div>
 </section>
 <section class="panel">
   <div class="eyebrow">WELCOME TO TANOSIE</div>
-  <h2>가족 마을에 오신 것을 환영합니다</h2>
+  <h2>가족 홈페이지에 오신 것을 환영합니다</h2>
   <p class="sub">가족 계정으로 로그인해 우리만의 공간에 들어오세요.<br>请使用家庭账号登录，进入我们的专属空间。</p>
   <form id="loginForm">
     <label for="familyId">가족 아이디 · 家庭账号</label>
@@ -94,7 +94,7 @@ form.addEventListener('submit', async (e) => {
       await supabaseClient.auth.signOut();
       throw new Error('계정 권한이 아직 등록되지 않았습니다. 관리자에게 문의하세요. · 账号权限尚未配置。');
     }
-    location.href = account.role === 'admin' ? 'admin.html' : 'village.html';
+    if (account.role === 'family') {\n      const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');\n      if (checkinError) console.error('Daily family check-in failed:', checkinError);\n    }\n    location.href = account.role === 'admin' ? 'admin.html' : 'family.html';
   } catch (err) {
     message.textContent = err.message || '로그인에 실패했습니다. · 登录失败。';
   } finally {
