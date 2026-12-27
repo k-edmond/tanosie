@@ -94,7 +94,11 @@ form.addEventListener('submit', async (e) => {
       await supabaseClient.auth.signOut();
       throw new Error('계정 권한이 아직 등록되지 않았습니다. 관리자에게 문의하세요. · 账号权限尚未配置。');
     }
-    if (account.role === 'family') {\n      const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');\n      if (checkinError) console.error('Daily family check-in failed:', checkinError);\n    }\n    location.href = account.role === 'admin' ? 'admin.html' : 'family.html';
+    if (account.role === 'family') {
+      const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');
+      if (checkinError) console.error('Daily family check-in failed:', checkinError);
+    }
+    location.href = account.role === 'admin' ? 'admin.html' : 'family.html';
   } catch (err) {
     message.textContent = err.message || '로그인에 실패했습니다. · 登录失败。';
   } finally {
