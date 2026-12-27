@@ -10,7 +10,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="i18n.js?v=20261227i"></script><script src="nav.js?v=20261227i"></script>
 <script>
-const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi'),$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');window.tanosieSb=sb;const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user,role,family,profiles=[],results=[],lang='ko',selectedResult=null,myProfile=null,myProfileId=null;
 const axes=[{key:'EI',positive:'E',negative:'I',ko:['에너지','외향형','내향형'],zh:['精力来源','外向','内向']},{key:'SN',positive:'N',negative:'S',ko:['정보 인식','直觉型','实感型'],zh:['信息偏好','直觉','实感']},{key:'TF',positive:'F',negative:'T',ko:['의사결정','감정형','사고형'],zh:['决策方式','情感','思考']},{key:'JP',positive:'J',negative:'P',ko:['생활 방식','계획형','探索형'],zh:['生活方式','计划','灵活']},{key:'AT',positive:'A',negative:'T',ko:['자기 인식','자기확신형','민감반응형'],zh:['自我认知','自信倾向','敏感倾向']}];
 const bank=[
