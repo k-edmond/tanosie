@@ -28,7 +28,7 @@ main{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-betwee
 <div class="footer">A PRIVATE PLACE FOR OUR FAMILY · TANOSIE.COM</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.js"></script>
-<script src="i18n.js?v=20261228fix2"></script><script src="nav.js?v=20261228acct1"></script>
+<script src="i18n.js?v=20261228fix2"></script><script src="nav.js?v=20261228acct2"></script>
 <script>
 function zodiacFor(p){if(!p.birthday_year)return '';let m,d;try{if(p.birthday_calendar_type==='lunar'){if(!p.birthday_lunar_month||!p.birthday_lunar_day)return '';const l=Lunar.fromYmd(Number(p.birthday_year),p.birthday_is_leap_month?-Number(p.birthday_lunar_month):Number(p.birthday_lunar_month),Number(p.birthday_lunar_day));const s=l.getSolar();m=s.getMonth();d=s.getDay()}else if(p.birthday){const z=p.birthday.split('-').map(Number);m=z[1];d=z[2]}else return ''}catch(e){return ''}const cut=[20,19,21,20,21,21,23,23,23,23,22,22],signs=[['염소자리','摩羯座'],['물병자리','水瓶座'],['물고기자리','双鱼座'],['양자리','白羊座'],['황소자리','金牛座'],['쌍둥이자리','双子座'],['게자리','巨蟹座'],['사자자리','狮子座'],['처녀자리','处女座'],['천칭자리','天秤座'],['전갈자리','天蝎座'],['사수자리','射手座']];let i=m-1;if(d>cut[i])i=(i+1)%12;return (window.tanosieI18n?.getLanguage?.()==='zh'?signs[i][1]:signs[i][0])}const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');window.tanosieSb=sb;
 let user=null,family=null,profiles=[],isAdmin=false,allFamilies=[],myProfileId=null,accountIdentity=null,mbtiByProfile={};
