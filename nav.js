@@ -61,7 +61,7 @@
         if(current===next){msg.textContent=zh?'新密码不能与当前密码相同。':'새 비밀번호는 현재 비밀번호와 달라야 합니다.';return}
         btn.disabled=true;btn.textContent=zh?'正在保存…':'변경 중…';
         try{
-          const client=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
+          const client=window.tanosieSb||window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
           const {data,error}=await client.auth.getUser();if(error||!data.user?.email)throw error||new Error('로그인 계정을 확인하지 못했습니다.');
           const verified=await client.auth.signInWithPassword({email:data.user.email,password:current});
           if(verified.error)throw new Error(zh?'当前密码不正确。':'현재 비밀번호가 올바르지 않습니다.');
