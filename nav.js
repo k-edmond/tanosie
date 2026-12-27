@@ -33,14 +33,15 @@
   function render(){
     const path=location.pathname.split('/').pop()||'index.html';
     const isAdmin=currentRole==='admin';
-    const displayName=isAdmin?'관리자님':'가족 여러분';
-    const links=[{href:'home.html',label:'첫 화면',icon:icons.home},{href:'calendar.html',label:'가족 달력',icon:icons.calendar},{href:'family.html',label:'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:'가족 건강',icon:icons.health},{href:'mbti.html',label:'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:'관리자 메뉴',icon:icons.admin}]:[])];
-    const languageLabel=window.tanosieI18n?.getLanguage()==='zh'?'한국어':'中文';
-    root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">우리 가족, 오늘도 다정하게</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+', 반가워요 ♡</span><button class="language" type="button" id="tanosieLanguage" aria-label="언어 변경">'+languageLabel+'</button><button class="logout" type="button" id="tanosieNavLogout">로그아웃</button></div></header>';
+    const displayName=isAdmin?(window.tanosieI18n?.getLanguage()==='zh'?'管理员':'관리자님'):(window.tanosieI18n?.getLanguage()==='zh'?'家人们':'가족 여러분');
+    const zh=window.tanosieI18n?.getLanguage()==='zh';
+    const links=[{href:'home.html',label:zh?'首页':'첫 화면',icon:icons.home},{href:'calendar.html',label:zh?'家庭日历':'가족 달력',icon:icons.calendar},{href:'board.html',label:zh?'家庭留言板':'가족 게시판',icon:icons.calendar},{href:'family.html',label:zh?'家庭信息·积分':'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:zh?'家庭健康':'가족 건강',icon:icons.health},{href:'mbti.html',label:zh?'MBTI 测试':'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:zh?'管理员菜单':'관리자 메뉴',icon:icons.admin}]:[])];
+    const languageLabel=zh?'한국어':'中文';
+    root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">'+(zh?'家人之间，温暖每一天':'우리 가족, 오늘도 다정하게')+'</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+', 반가워요 ♡</span><button class="language" type="button" id="tanosieLanguage" aria-label="언어 변경">'+languageLabel+'</button><button class="logout" type="button" id="tanosieNavLogout">로그아웃</button></div></header>';
     root.querySelector('#tanosieLanguage').addEventListener('click',()=>{const next=window.tanosieI18n?.getLanguage()==='zh'?'ko':'zh';window.tanosieI18n?.setLanguage(next);});
     root.querySelector('#tanosieNavLogout').addEventListener('click',()=>{const existing=document.getElementById('logout');if(existing)existing.click();else location.href='index.html';});
   }
-  document.addEventListener('tanosie-language-change',e=>{const b=root.querySelector('#tanosieLanguage');if(b)b.textContent=e.detail.language==='zh'?'한국어':'中文';});
+  document.addEventListener('tanosie-language-change',()=>render());
   window.tanosieSetRole=(role)=>{currentRole=role;render();};
   render();
 
