@@ -21,7 +21,7 @@ main{max-width:1120px;margin:auto}.hero{position:relative;overflow:hidden;displa
 </section>
 <section class="lower"><div class="panel"><h2>포인트 안내</h2><p class="muted" style="font-size:14px;line-height:1.9">가족 계정으로 하루에 처음 로그인하면 <b style="color:#527452">10점</b>이 자동 적립돼요.<br>같은 날 다시 로그인해도 중복 적립되지 않아요.</p><button class="refresh" id="refresh">새로고침</button></div></section>
 <div class="foot">A PRIVATE PLACE FOR OUR FAMILY · TANOSIE.COM</div></main>
-<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="i18n.js?v=20261227d"></script><script src="nav.js?v=20261227d"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="i18n.js?v=20261227e"></script><script src="nav.js?v=20261227d"></script><script>
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');let user,family,accountRole='family';const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function seoulDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 let viewYear,viewMonth,selectedDate,monthEvents=[],birthdayProfiles=[],birthdayFamilyNames={},acrosticProfiles=[];
@@ -35,7 +35,28 @@ const familyAcrosticText={
 '김진우':{ko:['김빠진 하루에도 자기 페이스를 지키고','진짜 실력은 조용히 차곡차곡 쌓아가고','우리가 믿고 응원하는 든든한 한 사람'],zh:['金光闪闪不必张扬，实力会自己发光','晋级打怪稳稳来，每天都比昨天更厉害','宇宙那么大，家人永远给你加油']},
 '김진하':{ko:['김이 날 만큼 호기심과 열정이 넘치고','진지할 땐 누구보다 진지하게 집중하고','하루 끝에는 웃음을 선물하는 사람'],zh:['金点子一冒出来，马上就想试试看','晋级路上不怕难，认真起来超有劲','贺彩声先送给你，今天也有新进步']}
 };
-function renderFamilyAcrostic(){const target=$('familyAcrostic');if(!target||!acrosticProfiles.length)return;const date=seoulDate().split('-').map(Number),day=Math.floor(Date.UTC(date[0],date[1]-1,date[2])/86400000),cycle=Math.floor(day/acrosticProfiles.length),index=day%acrosticProfiles.length;const hash=v=>{let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return h>>>0};const ordered=[...acrosticProfiles].sort((a,b)=>hash(a.display_name+'|'+cycle)-hash(b.display_name+'|'+cycle));const person=ordered[index],copy=familyAcrosticText[person.display_name],zh=window.tanosieI18n?.getLanguage()==='zh';$('acrosticName').textContent=(zh?window.tanosieI18n?.t(person.display_name)||person.display_name:person.display_name)+' · '+(zh?'今日家庭三句诗':'오늘의 이름 삼행시');$('acrosticLines').innerHTML=(copy?(zh?copy.zh:copy.ko):[person.display_name[0]+' · 오늘도 우리 가족의 주인공','마음에 쏙 드는 하루를 만들고','웃음 한 번 더 나누는 멋진 사람']).map((line,i)=>'<div style="padding:3px 0">'+(i+1)+'. '+esc(line)+'</div>').join('');$('acrosticCaption').textContent=zh?'每天轮换一位家人，韩文和中文分别创作，不做逐字直译。':'매일 가족 이름을 바꿔가며, 한국어와 중국어는 직역하지 않고 각각 자연스럽게 만들어요.'}
+const familyAcrosticChinese={
+'김금옥':[['金光闪闪不必张扬，温暖全家最在行','金牌长辈一出场，家里立刻有主心骨','金玉满堂不如一家人围坐说笑'],['今儿叮嘱两三句，句句都藏着牵挂','今日的家常话，听着平淡却最暖心','今朝有您在，平凡日子也有光'],['玉一样温润又坚定，大家都服气','玉手一挥，家里的大小事安排妥当','玉润心宽，笑声就是最好的福气']]],
+'김웅길':[['金点子总在聊天时突然上线','金口一开，冷场也能马上热闹','金牌行动派，想到了就开始琢磨'],['雄心壮志先说出来，行动随后就安排','雄才大略不挂嘴边，关键时刻见真章','雄赳赳地出发，难题也能慢慢拆解'],['吉星不如好主意，办法总比困难多','吉人自有妙招，家里的气氛担当','吉祥话先收下，今天也顺顺利利']]],
+'김해련':[['金句不一定多，一开口就有分量','金色好心情，常常从你的笑容开始','金牌协调员，复杂事情也能理顺'],['海纳百川的气度，关键时刻特别靠谱','海阔天空任你闯，家人永远是后盾','海风一样自在，遇到事情又很沉稳'],['莲一样清雅，忙中也能保持从容','莲心有韧劲，认定的事就认真做好','莲开有清香，你的温柔很有力量']]],
+'김해연':[['金色阳光一样的笑容，常常把气氛点亮','金牌暖场高手，家里有你就不冷清','金灿灿的好心情，传染给每一个人'],['海派幽默随手一来，家里立刻热闹','海量的耐心，藏在每天的小关心里','海风吹来好消息，今天也要开心'],['燕子轻快又灵巧，忙完还不忘关心大家','燕语笑声不断，幸福就在这些小事里','燕子归巢有暖意，你在家人心里也一样']]],
+'허범수':[['许多事情看着不声不响，其实心里有数','许下的承诺不夸张，行动却很踏实','许你一份安心，关键时候总能靠得住'],['范儿十足不靠嗓门，关键时刻靠行动','范本级的稳重，遇到难题先想办法','范儿可以低调，担当从来不缺席'],['洙水长流般稳当，家里有事总能搭把手','洙边清风一样沉静，做事让人放心','洙润无声，关心都藏在实际行动里']]],
+'허준혁':[['许愿清单不一定写，想做的事却记得牢','许多新点子正在脑袋里排队','许你一个大大的赞，认真努力的少年'],['峻岭再高也挡不住你的好奇心','峻拔有朝气，遇到挑战也敢试试','峻而不难，认真一步步就能到达'],['赫赫有名的本领：关键时刻总能来点子','赫然发现，今天的你又进步一点','赫彩闪耀，勇敢尝试就是你的超能力']]],
+'김진우':[['金光闪闪不必张扬，实力会自己发光','金牌少年稳稳成长，做事越来越有章法','金色的自信，来自每天一点点努力'],['晋级打怪稳稳来，每天都比昨天更厉害','晋升的不只是成绩，还有独立和担当','晋级路上不着急，坚持就是你的绝招'],['宇宙那么大，家人永远给你加油','宇量宽广，敢想敢做就是你的魅力','宇宙级的好奇心，继续探索新世界']]],
+'김진하':[['金点子一冒出来，马上就想试试看','金色活力满满，今天也有新发现','金牌好奇宝宝，问题总能问到点子上'],['晋级路上不怕难，认真起来超有劲','晋级新关卡，勇敢尝试就很了不起','晋级的不只是技能，还有越来越多的自信'],['贺彩声先送给你，今天也有新进步','贺喜你又解锁一个新本领','贺岁般的好心情，笑容今天也在线']]]
+};
+function renderFamilyAcrostic(){
+ const target=$('familyAcrostic');if(!target||!acrosticProfiles.length)return;
+ const date=seoulDate().split('-').map(Number),day=Math.floor(Date.UTC(date[0],date[1]-1,date[2])/86400000),cycle=Math.floor(day/acrosticProfiles.length),index=day%acrosticProfiles.length;
+ const hash=v=>{let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return h>>>0};
+ const ordered=[...acrosticProfiles].sort((a,b)=>hash(a.display_name+'|'+cycle)-hash(b.display_name+'|'+cycle));
+ const person=ordered[index],copy=familyAcrosticText[person.display_name],zh=window.tanosieI18n?.getLanguage()==='zh';
+ $('acrosticName').textContent=(zh?window.tanosieI18n?.t(person.display_name)||person.display_name:person.display_name)+' · '+(zh?'今日家庭姓名藏头诗':'오늘의 이름 삼행시');
+ const pools=familyAcrosticChinese[person.display_name];
+ const lines=zh?(pools||[]).map(options=>options[Math.floor(Math.random()*options.length)]):(copy?.ko||[person.display_name[0]+' · 오늘도 우리 가족의 주인공','마음에 쏙 드는 하루를 만들고','웃음 한 번 더 나누는 멋진 사람']);
+ $('acrosticLines').innerHTML=lines.map((line,i)=>'<div style="padding:3px 0">'+(i+1)+'. '+esc(line)+'</div>').join('');
+ $('acrosticCaption').textContent=zh?'每天轮换一位家人；中文藏头诗独立随机创作，每次打开都可能不同。':'매일 가족 이름을 바꿔가며 한국어 삼행시를 보여줘요.';
+}
 document.addEventListener('tanosie-language-change',renderFamilyAcrostic);
 function applyHolidayTheme(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v={};parts.forEach(p=>v[p.type]=p.value);const y=Number(v.year),m=Number(v.month),d=Number(v.day),weekday=new Date(Date.UTC(y,m-1,d)).getUTCDay();let theme=null,label='',greeting='오늘도 서로의 하루를 나누고, 작은 일상과 소중한 약속을 함께 기록해요 ♡';let lunar=null;try{lunar=Solar.fromYmd(y,m,d).getLunar()}catch(e){}const lm=lunar?Math.abs(lunar.getMonth()):0,ld=lunar?lunar.getDay():0;const secondSunday=m===5&&weekday===0&&d>=8&&d<=14,thirdSunday=m===6&&weekday===0&&d>=15&&d<=21,fourthThursday=m===11&&weekday===4&&d>=22&&d<=28;
 if((lm===1&&ld<=5)){theme='spring';label='🧧 설날 · 새해 복 많이 받으세요';greeting='새해에는 우리 가족 모두 건강하고 행복한 일만 가득하길 바라요.'}
