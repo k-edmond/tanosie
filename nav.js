@@ -44,7 +44,7 @@
   function render(){
     const path=location.pathname.split('/').pop()||'index.html';
     const isAdmin=currentRole==='admin';
-    const displayName=isAdmin?(window.tanosieI18n?.getLanguage()==='zh'?'管理员':'관리자님'):(window.tanosieI18n?.getLanguage()==='zh'?'家人们':'가족 여러분');
+    const identity=window.tanosieAccountIdentity,zh=window.tanosieI18n?.getLanguage()==='zh';const identityName=identity?.display_name?(zh?(window.tanosieI18n?.t(identity.display_name)||identity.display_name):identity.display_name)+(identity.login_id?' · '+identity.login_id:''):'';const displayName=isAdmin?(zh?'管理员':'관리자님'):(identityName|| (zh?'家人们':'가족 여러분'));
     const zh=window.tanosieI18n?.getLanguage()==='zh';
     const links=[{href:'home.html',label:zh?'首页':'첫 화면',icon:icons.home},{href:'calendar.html',label:zh?'家庭日历':'가족 달력',icon:icons.calendar},{href:'board.html',label:zh?'家庭留言板':'가족 게시판',icon:icons.calendar},{href:'family.html',label:zh?'家庭信息·积分':'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:zh?'家庭健康':'가족 건강',icon:icons.health},{href:'mbti.html',label:zh?'MBTI 测试':'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:zh?'管理员菜单':'관리자 메뉴',icon:icons.admin}]:[])];
     const languageLabel=zh?'한국어':'中文';
@@ -87,7 +87,7 @@
   }
 
   document.addEventListener('tanosie-language-change',()=>render());
-  window.tanosieSetRole=(role)=>{currentRole=role;render();};
+  window.tanosieSetRole=(role)=>{currentRole=role;render();};window.tanosieSetAccountIdentity=(identity)=>{window.tanosieAccountIdentity=identity||null;render();};
   render();
 
 })();
