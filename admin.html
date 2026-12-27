@@ -41,13 +41,14 @@ const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co'
 let isAdmin=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadAdminActivity(){
- const [familiesRes,logsRes,ledgerRes]=await Promise.all([
-  sb.from('families').select('id,display_name').order('created_at'),
+ const [groupsRes,logsRes,ledgerRes]=await Promise.all([
+  sb.from('family_profiles').select('family_id,household_label').order('household_label'),
   sb.from('family_login_logs').select('family_id,logged_in_at,points_awarded').order('logged_in_at',{ascending:false}).limit(500),
   sb.from('points_ledger').select('family_id,points,reason,reference_date,created_at').order('created_at',{ascending:false}).limit(1000)
  ]);
- for(const r of [familiesRes,logsRes,ledgerRes])if(r.error)throw r.error;
- const families=familiesRes.data||[],names=Object.fromEntries(families.map(x=>[x.id,x.display_name]));
+ for(const r of [groupsRes,logsRes,ledgerRes])if(r.error)throw r.error;
+ const groupMap=new Map();for(const p of groupsRes.data||[]){if(!groupMap.has(p.family_id))groupMap.set(p.family_id,new Set());groupMap.get(p.family_id).add(p.household_label||'가족')}
+ const families=[...groupMap].map(([id,labels])=>({id,display_name:[...labels].join(' / ')})),names=Object.fromEntries(families.map(x=>[x.id,x.display_name]));
  const filter=document.getElementById('adminFamilyFilter');
  filter.innerHTML='<option value="all">전체 가족</option>'+families.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+'</option>').join('');
  function render(){
@@ -76,16 +77,12 @@ async function loadFamilies(){const box=document.getElementById('families');cons
 (async()=>{const {data:sessionData,error:sessionError}=await sb.auth.getSession();if(sessionError||!sessionData.session){location.href='index.html';return}const user=sessionData.session.user;if(!user?.id){document.getElementById('status').textContent='로그인 세션 확인 실패 · 다시 로그인해 주세요.';return}const {data:role,error}=await sb.from('app_users').select('role').eq('user_id',user.id).single();if(error){document.getElementById('status').textContent='관리자 권한 조회 실패: '+error.message;return}if(role?.role!=='admin'){location.href='home.html';return}isAdmin=true;document.getElementById('status').textContent='관리자 인증 완료. 가족 계정을 생성할 수 있습니다.';await loadFamilies();await loadAdminActivity();await loadProfileAdmin();await loadMemberAccounts()})().catch(e=>{const s=document.getElementById('status');if(s)s.textContent='관리자 데이터를 불러오지 못했습니다: '+(e?.message||String(e));console.error('TANOSIE admin initialization failed',e)});
 let adminProfiles=[],adminFamilies=[];
 async function loadProfileAdmin(){
- const results=await Promise.all([
-  sb.from('family_profiles').select('id,family_id,display_name,relationship,household_label,generation_no,parent_profile_id,spouse_profile_id,birthday_year,blood_type,birthday,birthday_calendar_type,birthday_lunar_month,birthday_lunar_day,birthday_is_leap_month').order('generation_no').order('display_name'),
-  sb.from('families').select('id,display_name,login_id').order('created_at')
- ]);
- const pr=results[0],fr=results[1];
+ const pr=await sb.from('family_profiles').select('id,family_id,display_name,relationship,household_label,generation_no,parent_profile_id,spouse_profile_id,birthday_year,blood_type,birthday,birthday_calendar_type,birthday_lunar_month,birthday_lunar_day,birthday_is_leap_month').order('generation_no').order('display_name');
  if(pr.error)throw pr.error;
- if(fr.error)throw fr.error;
  adminProfiles=pr.data||[];
- adminFamilies=fr.data||[];
- document.getElementById('adminProfileFamily').innerHTML=adminFamilies.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+' · '+esc(x.login_id)+'</option>').join('');
+ const groupMap=new Map();for(const p of adminProfiles){if(!groupMap.has(p.family_id))groupMap.set(p.family_id,new Set());groupMap.get(p.family_id).add(p.household_label||'가족')}
+ adminFamilies=[...groupMap].map(([id,labels])=>({id,display_name:[...labels].join(' / ')}));
+ document.getElementById('adminProfileFamily').innerHTML=adminFamilies.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+'</option>').join('');
  const opts='<option value="">선택 안 함</option>'+adminProfiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join('');
  document.getElementById('adminParent').innerHTML=opts;
  document.getElementById('adminSpouse').innerHTML=opts;
