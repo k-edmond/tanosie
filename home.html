@@ -98,7 +98,7 @@ const art={
 '🥮':'<svg viewBox="0 0 48 48" role="img" aria-label="月饼"><circle cx="24" cy="24" r="18" fill="#d9a35f" stroke="#996b3f" stroke-width="2"/><circle cx="24" cy="24" r="13" fill="#edc27e" stroke="#b98248" stroke-width="1.5"/><path d="m24 13 3 7 7-2-4 6 4 6-8-2-4 7-1-8-7-2 7-4Z" fill="#c58b4d" stroke="#a97642" stroke-width="1"/></svg>',
 '🥣':'<svg viewBox="0 0 48 48" role="img" aria-label="팥죽"><path d="M7 25h34l-5 14H12Z" fill="#fff2e8" stroke="#9a7766" stroke-width="2"/><path d="M7 24q17 8 34 0" fill="#b85d55" stroke="#9a514a" stroke-width="2"/><circle cx="18" cy="22" r="3" fill="#fff7e8"/><circle cx="28" cy="21" r="3" fill="#fff7e8"/><circle cx="34" cy="25" r="2.4" fill="#fff7e8"/></svg>'
 };
-return '<div class="foodicon" title="전통 음식 그림">'+(art[icon]||icon)+'</div>';
+return '<span class="foodicon" title="전통 음식 그림">'+(art[icon]||icon)+'</span>';
 }
 
 function seoulDate(d=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
