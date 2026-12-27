@@ -53,7 +53,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,
 let user=null,family=null,events=[],weekStart='',isAdmin=false,allFamilies=[],calendarProfiles=[];
 
 const HOLIDAYS_2027={
-'2027-01-01':{cn:'元旦 · 新年假期',ko:'신정 · 중국 공휴일',cnOff:true},
+'2027-01-01':{cn:'元旦 · 新年假期',ko:'신정',cnOff:true,krOff:true},
 '2027-01-02':{cn:'元旦假期',ko:'신정 연휴',cnOff:true},
 '2027-01-03':{cn:'元旦假期',ko:'신정 연휴',cnOff:true},
 '2027-02-05':{cn:'春节假期 · 除夕',ko:'중국 춘절 연휴 · 섣달그믐',cnOff:true,foodCN:'年夜饭：饺子、鱼、年糕等团圆菜',foodKO:'설 전날 가족이 모여 차례 음식과 명절 음식을 준비해요.',icon:'🥟'},
@@ -96,7 +96,7 @@ const HOLIDAYS_2027={
 '2027-12-27':{cn:'',ko:'성탄절 대체공휴일',krOff:true}
 };
 function holidayLabel(h){return [h.cn,h.ko].filter(Boolean).join(' · ')}
-function todayFoodMessage(date){const h=HOLIDAYS_2027[date];if(!h||(!h.foodCN&&!h.foodKO))return '';return '<div class="foodtoday"><strong>🍽️ '+(window.tanosieI18n?.getLanguage?.()==='zh'?'今天的传统美食日':'오늘은 전통 음식을 먹는 날이에요')+'</strong><div>🇨🇳 中国：'+esc(h.foodCN||'今天没有特别指定的传统节日食品。')+'</div><div>🇰🇷 한국：'+esc(h.foodKO||'오늘은 별도로 지정된 전통 음식 풍습이 없어요.')+'</div></div>'}
+function todayFoodMessage(date){const h=HOLIDAYS_2027[date];if(!h||(!h.foodCN&&!h.foodKO))return '';const zh=window.tanosieI18n?.getLanguage?.()==='zh';return '<div class="foodtoday"><strong>🍽️ '+(zh?'今天是传统美食日':'오늘은 전통 음식을 먹는 날이에요')+'</strong><div>🇨🇳 '+(zh?'中国：':'중국: ')+esc(h.foodCN||(zh?'今天没有特别指定的传统节日食品。':'오늘은 별도로 지정된 전통 음식 풍습이 없어요.'))+'</div><div>🇰🇷 '+(zh?'韩国：':'한국: ')+esc(h.foodKO||(zh?'今天没有特别指定的传统节日食品。':'오늘은 별도로 지정된 전통 음식 풍습이 없어요.'))+'</div></div>'}
 
 const palette=[['#648c62','#edf4e9'],['#d28a49','#fbf0e4'],['#6689b5','#edf3fb'],['#a47bb2','#f4eef7'],['#c06e70','#faeeee'],['#4f9a91','#eaf5f2'],['#9b9152','#f6f3e4'],['#71818b','#edf1f3']];
 function seoulToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);return o.year+'-'+o.month+'-'+o.day}
