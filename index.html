@@ -48,11 +48,11 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
   <div class="eyebrow">WELCOME TO TANOSIE</div>
   <h2>가족 홈페이지에 오신 것을 환영합니다</h2>
   <p class="sub">가족 또는 관리자 계정으로 로그인해 주세요.<br>请使用家庭或管理员账号登录。</p>
-  <form id="loginForm">
+  <form id="loginForm" method="post" action="/" onsubmit="return false;">
     <label for="familyId">가족 아이디 · 家庭账号</label>
-    <input class="field" id="familyId" name="familyId" autocomplete="username" placeholder="가족 아이디를 입력하세요" required>
+    <input class="field" id="familyId" autocomplete="username" placeholder="가족 아이디를 입력하세요" required>
     <label for="password">비밀번호 · 密码</label>
-    <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+    <input class="field" id="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
     <button class="login" type="submit">로그인 · 登录</button>
   </form>
   <div id="message" class="notice" role="status">아이디와 비밀번호로 로그인하세요.<br>请输入账号和密码登录。</div>
@@ -62,10 +62,10 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
 </main>
 <script src="i18n.js?v=20261231c"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById('languageSwitch').textContent=window.tanosieI18n?.getLanguage()==='zh'?'한국어':'中文';document.getElementById('languageSwitch').addEventListener('click',()=>window.tanosieI18n?.setLanguage(window.tanosieI18n.getLanguage()==='zh'?'ko':'zh'));document.addEventListener('tanosie-language-change',e=>{document.getElementById('languageSwitch').textContent=e.detail.language==='zh'?'한국어':'中文'});
+if (window.location.search && /(?:familyId|password)=/i.test(window.location.search)) { history.replaceState(null, '', window.location.pathname + window.location.hash); }\ndocument.getElementById('languageSwitch').textContent=window.tanosieI18n?.getLanguage()==='zh'?'한국어':'中文';document.getElementById('languageSwitch').addEventListener('click',()=>window.tanosieI18n?.setLanguage(window.tanosieI18n.getLanguage()==='zh'?'ko':'zh'));document.addEventListener('tanosie-language-change',e=>{document.getElementById('languageSwitch').textContent=e.detail.language==='zh'?'한국어':'中文'});
 const SUPABASE_URL = 'https://twqpipegqnznhmngzmqn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let supabaseClient = null;
 const form = document.getElementById('loginForm');
 const message = document.getElementById('message');
 form.addEventListener('submit', async (e) => {
