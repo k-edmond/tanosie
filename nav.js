@@ -27,15 +27,15 @@
   const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
   const main=document.querySelector('body > main');if(main)document.body.insertBefore(root,main);else document.body.prepend(root);
   async function init(){
-    let role='family',displayName='우리 가족';
-    try{
-      const client=window.supabase?.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
-      if(client){const result=await client.auth.getUser();const user=result.data?.user;if(user){const q=await client.from('app_users').select('role,family_id').eq('user_id',user.id).maybeSingle();if(q.data?.role)role=q.data.role;if(role==='family'&&q.data.family_id){const f=await client.from('families').select('display_name').eq('id',q.data.family_id).maybeSingle();if(f.data?.display_name)displayName=f.data.display_name}else if(role==='admin')displayName='관리자'}}
-    }catch(e){console.warn('Navigation profile unavailable',e)}
-    const path=location.pathname.split('/').pop()||'index.html',isAdmin=role==='admin';
+    const path=location.pathname.split('/').pop()||'index.html';
+    const isAdmin=path==='admin.html';
+    const displayName=isAdmin?'관리자':'가족 여러분';
     const links=isAdmin?[{href:'admin.html',label:'관리자 홈',icon:icons.admin},{href:'index.html',label:'가족 로그인',icon:icons.login}]:[{href:'family.html',label:'가족 홈',icon:icons.home},{href:'calendar.html',label:'가족 달력',icon:icons.calendar}];
     root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="'+(isAdmin?'admin.html':'family.html')+'">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">우리 가족, 오늘도 다정하게</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+'님, 반가워요 ♡</span><button class="logout" type="button" id="tanosieNavLogout">로그아웃</button></div></header>';
-    root.querySelector('#tanosieNavLogout').addEventListener('click',async()=>{try{const client=window.supabase?.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');if(client)await client.auth.signOut()}finally{location.href='index.html'}});
+    root.querySelector('#tanosieNavLogout').addEventListener('click',()=>{
+      const existing=document.getElementById('logout');
+      if(existing) existing.click(); else location.href='index.html';
+    });
   }
   init();
 })();
