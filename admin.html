@@ -61,13 +61,30 @@ async function loadFamilies(){const box=document.getElementById('families');cons
 (async()=>{const {data:sessionData,error:sessionError}=await sb.auth.getSession();if(sessionError||!sessionData.session){location.href='index.html';return}const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user){document.getElementById('status').textContent='로그인 세션 확인 실패: '+(userError?.message||'사용자 정보 없음')+' · 새로고침해 주세요.';return}const {data:role,error}=await sb.from('app_users').select('role').eq('user_id',user.id).single();if(error){document.getElementById('status').textContent='관리자 권한 조회 실패: '+error.message;return}if(role?.role!=='admin'){location.href='home.html';return}isAdmin=true;document.getElementById('status').textContent='관리자 인증 완료. 가족 계정을 생성할 수 있습니다.';await loadFamilies();await loadAdminActivity();await loadProfileAdmin()})();
 let adminProfiles=[],adminFamilies=[];
 async function loadProfileAdmin(){
- const [pr,fr]=await Promise.all([sb.from('family_profiles').select('id,family_id,display_name,relationship,household_label,generation_no,parent_profile_id,spouse_profile_id').order('generation_no').order('display_name'),sb.from('families').select('id,display_name,login_id').order('created_at')]);
- if(pr.error)throw pr.error;if(fr.error)throw fr.error;adminProfiles=pr.data||[];adminFamilies=fr.data||[];
- const fam=document.getElementById('adminProfileFamily');fam.innerHTML=adminFamilies.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+' · '+esc(x.login_id)+'</option>').join('');
- const options='<option value="">선택 안 함</option>'+adminProfiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join('');
- document.getElementById('adminParent').innerHTML=options;document.getElementById('adminSpouse').innerHTML=options;
- const groups=['공통 가족','김해련 가정','김웅길 가정'];
- document.getElementById('adminProfiles').innerHTML=groups.map(g=>{const rows=adminProfiles.filter(p=>(p.household_label||'공통 가족')===g);return rows.length?'<h3>'+g+'</h3><table class="list"><thead><tr><th>이름</th><th>관계</th><th>세대</th><th>관리</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><b>'+esc(p.display_name)+'</b></td><td>'+esc(p.relationship||'')+'</td><td>'+esc(p.generation_no||'')+'</td><td><button class="secondary profile-edit" data-id="'+p.id+'">수정</button> <button class="secondary profile-delete" data-id="'+p.id+'">삭제</button></td></tr>').join('')+'</tbody></table>':'').join('');
+ const results=await Promise.all([
+  sb.from('family_profiles').select('id,family_id,display_name,relationship,household_label,generation_no,parent_profile_id,spouse_profile_id').order('generation_no').order('display_name'),
+  sb.from('families').select('id,display_name,login_id').order('created_at')
+ ]);
+ const pr=results[0],fr=results[1];
+ if(pr.error)throw pr.error;
+ if(fr.error)throw fr.error;
+ adminProfiles=pr.data||[];
+ adminFamilies=fr.data||[];
+ document.getElementById('adminProfileFamily').innerHTML=adminFamilies.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+' · '+esc(x.login_id)+'</option>').join('');
+ const opts='<option value="">선택 안 함</option>'+adminProfiles.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join('');
+ document.getElementById('adminParent').innerHTML=opts;
+ document.getElementById('adminSpouse').innerHTML=opts;
+ let html='';
+ for(const group of ['공통 가족','김해련 가정','김웅길 가정']){
+  const rows=adminProfiles.filter(p=>(p.household_label||'공통 가족')===group);
+  if(!rows.length)continue;
+  html+='<h3>'+group+'</h3><table class="list"><thead><tr><th>이름</th><th>관계</th><th>세대</th><th>관리</th></tr></thead><tbody>';
+  for(const p of rows){
+   html+='<tr><td><b>'+esc(p.display_name)+'</b></td><td>'+esc(p.relationship||'')+'</td><td>'+esc(p.generation_no||'')+'</td><td><button class="secondary profile-edit" data-id="'+p.id+'">수정</button> <button class="secondary profile-delete" data-id="'+p.id+'">삭제</button></td></tr>';
+  }
+  html+='</tbody></table>';
+ }
+ document.getElementById('adminProfiles').innerHTML=html||'등록된 가족 프로필이 없습니다.';
 }
 function resetAdminProfile(){document.getElementById('profileAdminForm').reset();document.getElementById('adminProfileId').value='';document.getElementById('adminProfileSave').textContent='가족 구성원 등록';document.getElementById('adminProfileCancel').textContent='초기화'}
 document.getElementById('profileAdminForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin)return;const id=document.getElementById('adminProfileId').value;const payload={family_id:document.getElementById('adminProfileFamily').value,display_name:document.getElementById('adminProfileName').value.trim(),household_label:document.getElementById('adminHousehold').value,relationship:document.getElementById('adminRelationship').value.trim()||null,generation_no:Number(document.getElementById('adminGeneration').value),parent_profile_id:document.getElementById('adminParent').value||null,spouse_profile_id:document.getElementById('adminSpouse').value||null};if(!payload.display_name||!payload.family_id)return;const b=document.getElementById('adminProfileSave');b.disabled=true;try{const res=id?await sb.from('family_profiles').update(payload).eq('id',id):await sb.from('family_profiles').insert(payload);if(res.error)throw res.error;document.getElementById('adminProfileStatus').textContent='가족 프로필이 저장되었습니다.';resetAdminProfile();await loadProfileAdmin()}catch(err){document.getElementById('adminProfileStatus').textContent='저장 실패: '+err.message}finally{b.disabled=false}});
