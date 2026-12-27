@@ -46,7 +46,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));
  <div class="message" id="formMessage" role="status"></div><div class="formactions"><button type="button" class="secondary" id="cancelDialog">취소</button><button type="submit" id="saveEvent">저장하기</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.9/lunar.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="i18n.js?v=20261228fix2"></script><script src="nav.js?v=20261228acct1"></script>
+<script src="i18n.js?v=20261228fix2"></script><script src="nav.js?v=20261228acct2"></script>
 <script>
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');window.tanosieSb=sb;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
