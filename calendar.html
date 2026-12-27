@@ -18,7 +18,7 @@ button{border:0;border-radius:12px;padding:13px 17px;background:var(--green);col
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));box-shadow:0 24px 80px #243c2c44}dialog::backdrop{background:#1d2b2080}.modal{padding:24px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.close{background:#edf1e9;color:#456348;padding:8px 12px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:14px;font-weight:750;margin:13px 0 7px;color:#596b5a}input,textarea{width:100%;border:1px solid #dfe5d8;border-radius:11px;padding:12px;font:inherit;font-size:16px;color:var(--ink);background:#fff}input{height:48px}textarea{min-height:82px;resize:vertical}.checkrow{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:15px;font-weight:700}.checkrow input{width:20px;height:20px}.formactions{display:flex;gap:9px;margin-top:18px}.formactions button{flex:1}.message{min-height:22px;font-size:13px;color:#9b5142;margin-top:8px}
 @media(max-width:900px){.weekgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:170px}}
 @media(max-width:560px){body{padding:12px}.card{padding:16px}.weekgrid{grid-template-columns:1fr}.day{min-height:0}.daynum{font-size:27px}.weeklabel{min-width:140px;font-size:17px}h1{font-size:25px}.fieldgrid{grid-template-columns:1fr}.nav button{padding:11px 13px}}
-</style>
+.holidaylabels{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.holidaytag{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:7px;background:#fff1e8;color:#9b5b37;font-size:10px;font-weight:800;line-height:1.3}.holidaytag.kr{background:#edf2ff;color:#526b9a}.foodicon{font-size:20px;line-height:1.2;margin-top:4px}.foodtoday{margin:12px 0;padding:14px 17px;border:1px solid #f0d6a9;border-radius:16px;background:linear-gradient(120deg,#fff5df,#fffaf0);color:#72532e;line-height:1.7}.foodtoday strong{display:block;margin-bottom:5px;color:#835522}</style>
 </head>
 <body><main>
 <div class="top" style="justify-content:flex-end"><div class="nav"><button class="secondary" id="reload">새로고침</button></div><div style="display:none"><button id="logout" type="button"></button></div></div>
@@ -27,6 +27,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));
 <section class="card">
  <div class="nav" style="justify-content:space-between"><div class="nav"><button class="secondary" id="prevWeek">‹ 이전 주</button><button class="secondary" id="todayWeek">이번 주</button><button class="secondary" id="nextWeek">다음 주 ›</button></div><div class="weeklabel" id="weekLabel">불러오는 중…</div></div>
  <div class="legend" id="legend"></div>
+ <div id="todayFood"></div>
  <div class="weekgrid" id="weekGrid"><div class="empty">일정을 불러오고 있어요.</div></div>
  <p class="hint">각 가족이 등록한 일정은 모두에게 공개됩니다. 본인이 등록한 일정만 수정하거나 삭제할 수 있어요. 날짜와 시간은 한국 시간 기준으로 표시합니다.</p>
 </section>
@@ -50,6 +51,53 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,family=null,events=[],weekStart='',isAdmin=false,allFamilies=[],calendarProfiles=[];
+
+const HOLIDAYS_2027={
+'2027-01-01':{cn:'元旦 · 新年假期',ko:'신정 · 중국 공휴일',cnOff:true},
+'2027-01-02':{cn:'元旦假期',ko:'신정 연휴',cnOff:true},
+'2027-01-03':{cn:'元旦假期',ko:'신정 연휴',cnOff:true},
+'2027-02-05':{cn:'春节假期 · 除夕',ko:'중국 춘절 연휴 · 섣달그믐',cnOff:true,foodCN:'年夜饭：饺子、鱼、年糕等团圆菜',foodKO:'설 전날 가족이 모여 차례 음식과 명절 음식을 준비해요.',icon:'🥟'},
+'2027-02-06':{cn:'春节 · 正月初一',ko:'설날',cnOff:true,krOff:true,foodCN:'春节吃饺子或汤圆，寓意团圆、吉祥。',foodKO:'떡국을 먹으며 새해의 건강과 장수를 기원해요.',icon:'🍲'},
+'2027-02-07':{cn:'春节假期',ko:'설날 연휴',cnOff:true,krOff:true},
+'2027-02-08':{cn:'春节假期',ko:'설날 연휴',cnOff:true,krOff:true},
+'2027-02-09':{cn:'春节假期',ko:'설날 대체공휴일',cnOff:true,krOff:true},
+'2027-02-20':{cn:'元宵节 · Lantern Festival',ko:'정월대보름',foodCN:'元宵节吃汤圆，象征团圆美满。',foodKO:'오곡밥과 부럼을 먹으며 한 해의 건강과 풍요를 기원해요.',icon:'🍡'},
+'2027-03-01':{cn:'',ko:'삼일절',krOff:true},
+'2027-04-03':{cn:'清明节假期',ko:'청명절 중국 공휴일',cnOff:true},
+'2027-04-04':{cn:'清明节',ko:'청명절',cnOff:true},
+'2027-04-05':{cn:'清明节假期',ko:'청명절 연휴',cnOff:true,foodCN:'清明时节常吃青团（艾草糯米团）。',icon:'🍃'},
+'2027-05-01':{cn:'劳动节假期',ko:'근로자의 날',cnOff:true,krOff:true},
+'2027-05-02':{cn:'劳动节假期',ko:'근로자의 날 연휴',cnOff:true},
+'2027-05-03':{cn:'劳动节假期',ko:'근로자의 날 대체공휴일',cnOff:true,krOff:true},
+'2027-05-04':{cn:'劳动节假期',ko:'중국 노동절 연휴',cnOff:true},
+'2027-05-05':{cn:'劳动节假期',ko:'어린이날',cnOff:true,krOff:true},
+'2027-05-08':{cn:'调休上班日',ko:'중국 대체근무일',workCN:true},
+'2027-05-13':{cn:'',ko:'부처님오신날',krOff:true},
+'2027-06-06':{cn:'',ko:'현충일',krOff:true},
+'2027-06-09':{cn:'端午节',ko:'단오',cnOff:true,foodCN:'端午节吃粽子，纪念传统节日与祈求安康。',foodKO:'수리취떡(또는 쑥떡)을 먹는 풍습이 있어요.',icon:'🫔'},
+'2027-07-17':{cn:'',ko:'제헌절',krOff:true},
+'2027-07-19':{cn:'',ko:'제헌절 대체공휴일',krOff:true},
+'2027-08-15':{cn:'',ko:'광복절',krOff:true},
+'2027-08-16':{cn:'',ko:'광복절 대체공휴일',krOff:true},
+'2027-09-14':{cn:'中秋节假期',ko:'추석 연휴',cnOff:true,krOff:true},
+'2027-09-15':{cn:'中秋节',ko:'추석',cnOff:true,krOff:true,foodCN:'中秋节吃月饼，寓意团圆。',foodKO:'송편을 빚어 먹으며 풍성한 수확과 가족의 화목을 기원해요.',icon:'🥮'},
+'2027-09-16':{cn:'中秋节假期',ko:'추석 연휴',cnOff:true,krOff:true},
+'2027-10-01':{cn:'国庆节假期',ko:'중국 국경절 연휴',cnOff:true},
+'2027-10-02':{cn:'国庆节假期',ko:'중국 국경절 연휴',cnOff:true},
+'2027-10-03':{cn:'国庆节 · 중추절 이후 연휴',ko:'개천절',cnOff:true,krOff:true},
+'2027-10-04':{cn:'国庆节假期',ko:'개천절 대체공휴일',cnOff:true,krOff:true},
+'2027-10-05':{cn:'国庆节假期',ko:'중국 국경절 연휴',cnOff:true},
+'2027-10-06':{cn:'国庆节假期',ko:'중국 국경절 연휴',cnOff:true},
+'2027-10-07':{cn:'国庆节假期',ko:'중국 국경절 연휴',cnOff:true},
+'2027-10-09':{cn:'',ko:'한글날',krOff:true},
+'2027-10-11':{cn:'',ko:'한글날 대체공휴일',krOff:true},
+'2027-12-22':{cn:'冬至',ko:'동지',foodCN:'冬至常吃饺子或汤圆，南北习俗各有不同。',foodKO:'팥죽을 먹으며 액운을 막고 새해의 안녕을 빌어요.',icon:'🥣'},
+'2027-12-25':{cn:'',ko:'성탄절',krOff:true},
+'2027-12-27':{cn:'',ko:'성탄절 대체공휴일',krOff:true}
+};
+function holidayLabel(h){return [h.cn,h.ko].filter(Boolean).join(' · ')}
+function todayFoodMessage(date){const h=HOLIDAYS_2027[date];if(!h||(!h.foodCN&&!h.foodKO))return '';return '<div class="foodtoday"><strong>🍽️ '+(window.tanosieI18n?.getLanguage?.()==='zh'?'今天的传统美食日':'오늘은 전통 음식을 먹는 날이에요')+'</strong><div>🇨🇳 中国：'+esc(h.foodCN||'今天没有特别指定的传统节日食品。')+'</div><div>🇰🇷 한국：'+esc(h.foodKO||'오늘은 별도로 지정된 전통 음식 풍습이 없어요.')+'</div></div>'}
+
 const palette=[['#648c62','#edf4e9'],['#d28a49','#fbf0e4'],['#6689b5','#edf3fb'],['#a47bb2','#f4eef7'],['#c06e70','#faeeee'],['#4f9a91','#eaf5f2'],['#9b9152','#f6f3e4'],['#71818b','#edf1f3']];
 function seoulToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);return o.year+'-'+o.month+'-'+o.day}
 function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))}
@@ -61,7 +109,7 @@ function colorFor(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charC
 function renderLegend(){const names=[...new Set(events.map(e=>e.family_name))];$('legend').innerHTML=names.map(n=>{const c=colorFor(n);return '<span class="legenditem"><i class="dot" style="background:'+c[0]+'"></i>'+esc(n)+'</span>'}).join('')||'<span class="muted">아직 등록된 일정이 없습니다.</span>'}
 function birthdayDates(profile,fromYear,toYear){if(profile.birthday_calendar_type==='lunar'&&(!profile.birthday_lunar_month||!profile.birthday_lunar_day))return[];if((profile.birthday_calendar_type||'solar')==='solar'){if(!profile.birthday)return[];const m=Number(profile.birthday.slice(5,7)),d=Number(profile.birthday.slice(8,10));const out=[];for(let y=fromYear;y<=toYear;y++){if(m===2&&d===29&&!(y%4===0&&(y%100!==0||y%400===0)))continue;out.push(dateKey(parseDate(y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'))))}return out}const out=[];const month=Number(profile.birthday_lunar_month),day=Number(profile.birthday_lunar_day);for(let y=fromYear-1;y<=toYear+1;y++){try{let lunar;try{lunar=Lunar.fromYmd(y,profile.birthday_is_leap_month?-month:month,day)}catch(e){if(day!==30)throw e;lunar=Lunar.fromYmd(y,profile.birthday_is_leap_month?-month:month,29)}const solar=lunar.getSolar();if(solar.getYear()>=fromYear&&solar.getYear()<=toYear)out.push(dateKey(parseDate(solar.getYear()+'-'+String(solar.getMonth()).padStart(2,'0')+'-'+String(solar.getDay()).padStart(2,'0'))))}catch(e){}}return [...new Set(out)]}
 async function loadEvents(){const end=addDays(weekStart,6);let q=sb.from('family_calendar_events').select('id,family_id,created_by,family_name,recipient_profile_id,recipient_name,title,event_date,start_time,end_time,all_day,location,notes').gte('event_date',weekStart).lte('event_date',end).order('event_date').order('start_time');if(isAdmin&&family?.id)q=q.eq('family_id',family.id);const {data,error}=await q;if(error)throw error;let birthdayQuery=sb.from('family_profiles').select('id,family_id,display_name,birthday,birthday_calendar_type,birthday_is_leap_month,birthday_lunar_month,birthday_lunar_day');if(isAdmin&&family?.id)birthdayQuery=birthdayQuery.eq('family_id',family.id);else if(!isAdmin)birthdayQuery=birthdayQuery.eq('family_id',family.id);const birthdaysRes=await birthdayQuery;if(birthdaysRes.error)throw birthdaysRes.error;const fromYear=Number(weekStart.slice(0,4)),toYear=Number(end.slice(0,4));const birthdayEvents=(birthdaysRes.data||[]).flatMap(p=>birthdayDates(p,fromYear,toYear).filter(date=>date>=weekStart&&date<=end).map(date=>({id:null,isBirthday:true,family_id:p.family_id,family_name:isAdmin?(allFamilies.find(x=>x.id===p.family_id)?.display_name||'가족'):(family?.display_name||'가족'),title:'🎂 '+p.display_name+' 생일',event_date:date,start_time:null,end_time:null,all_day:true,location:null,notes:p.birthday_calendar_type==='lunar'?'음력 생일':'양력 생일'})));events=[...(data||[]),...birthdayEvents].sort((a,b)=>a.event_date.localeCompare(b.event_date)||String(a.start_time||'').localeCompare(String(b.start_time||'')));renderWeek()}
-function renderWeek(){const end=addDays(weekStart,6);$('weekLabel').textContent=fmtDate(weekStart,{month:'long',day:'numeric'})+' – '+fmtDate(end,{month:'long',day:'numeric'});renderLegend();const today=seoulToday();const days=['월','화','수','목','금','토','일'];$('weekGrid').innerHTML=Array.from({length:7},(_,i)=>{const date=addDays(weekStart,i),list=events.filter(e=>e.event_date===date);const [y,m,d]=date.split('-').map(Number);let lunarLabel='';try{const lunar=Solar.fromYmd(y,m,d).getLunar();lunarLabel='음력 '+(lunar.getMonth()<0?'윤':'')+Math.abs(lunar.getMonth())+'.'+lunar.getDay()}catch(e){}return '<section class="day '+(date===today?'today':'')+'"><div class="dayhead"><div class="weekday">'+days[i]+'요일</div><div class="daynum">'+fmtDate(date,{month:'numeric',day:'numeric'})+'</div><div class="lunarlabel">'+esc(lunarLabel)+'</div>'+(date===today?'<span class="todaytag">오늘</span>':'')+'</div>'+(list.length?list.map(eventCard).join(''):'<div class="empty">일정 없음</div>')+'</section>'}).join('')}
+function renderWeek(){const end=addDays(weekStart,6);$('weekLabel').textContent=fmtDate(weekStart,{month:'long',day:'numeric'})+' – '+fmtDate(end,{month:'long',day:'numeric'});renderLegend();const today=seoulToday();$('todayFood').innerHTML=todayFoodMessage(today);const days=['월','화','수','목','금','토','일'];$('weekGrid').innerHTML=Array.from({length:7},(_,i)=>{const date=addDays(weekStart,i),list=events.filter(e=>e.event_date===date);const [y,m,d]=date.split('-').map(Number);let lunarLabel='';try{const lunar=Solar.fromYmd(y,m,d).getLunar();lunarLabel='음력 '+(lunar.getMonth()<0?'윤':'')+Math.abs(lunar.getMonth())+'.'+lunar.getDay()}catch(e){}const h=HOLIDAYS_2027[date];const tags=h?((h.cnOff?'<span class="holidaytag">🇨🇳 '+esc(h.cn||'休假')+'</span>':'')+(h.krOff?'<span class="holidaytag kr">🇰🇷 '+esc(h.ko||'공휴일')+'</span>':'')):'';const food=h?.icon?'<div class="foodicon" title="'+esc([h.foodCN,h.foodKO].filter(Boolean).join(' / '))+'">'+h.icon+'</div>':'';return '<section class="day '+(date===today?'today':'')+'"><div class="dayhead"><div class="weekday">'+days[i]+'요일</div><div class="daynum">'+fmtDate(date,{month:'numeric',day:'numeric'})+'</div><div class="lunarlabel">'+esc(lunarLabel)+'</div>'+ (date===today?'<span class="todaytag">오늘</span>':'')+tags+food+(h&&holidayLabel(h)?'<div class="lunarlabel">'+esc(holidayLabel(h))+'</div>':'')+'</div>'+(list.length?list.map(eventCard).join(''):'<div class="empty">일정 없음</div>')+'</section>'}).join('')}
 function eventCard(e){const c=colorFor(e.family_name);const time=e.all_day?'하루 종일':(e.start_time?e.start_time.slice(0,5):'시간 미정')+(e.end_time?' – '+e.end_time.slice(0,5):'');return '<article class="event" style="--event-color:'+c[0]+';--event-bg:'+c[1]+'"><div class="eventtime">'+esc(time)+'</div><div class="eventtitle">'+esc(e.title)+'</div><div class="eventowner">'+(e.recipient_name?'대상: '+esc(e.recipient_name)+' · ':'')+'등록: '+esc(e.family_name)+'</div>'+(e.location?'<div class="eventmeta">📍 '+esc(e.location)+'</div>':'')+(e.notes?'<div class="eventmeta">'+esc(e.notes)+'</div>':'')+((!e.isBirthday&&(isAdmin||e.created_by===user.id))?'<div class="eventactions"><button type="button" class="secondary editEvent" data-id="'+e.id+'">수정</button><button type="button" class="secondary deleteEvent" data-id="'+e.id+'">삭제</button></div>':'')+'</article>'}
 function openForm(e=null,date=seoulToday()){$('eventForm').reset();$('eventId').value=e?.id||'';$('eventName').value=e?.title||'';$('eventDate').value=e?.event_date||date;$('recipientProfile').value=e?.recipient_profile_id||'';$('allDay').checked=!!e?.all_day;$('startTime').value=e?.start_time?.slice(0,5)||'';$('endTime').value=e?.end_time?.slice(0,5)||'';$('eventLocation').value=e?.location||'';$('eventNotes').value=e?.notes||'';$('formTitle').textContent=e?'일정 수정':'일정 등록';$('saveEvent').textContent=e?'변경사항 저장':'저장하기';$('formMessage').textContent='';toggleTimeFields();$('eventDialog').showModal()}
 function toggleTimeFields(){$('timeFields').style.display=$('allDay').checked?'none':'grid'}
