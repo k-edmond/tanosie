@@ -12,7 +12,8 @@
   '#tanosieNav .navlink.active{background:#eaf2e4;border-color:#dce9d4;color:#3e6846;box-shadow:inset 0 -2px 0 #b8d0ac}'+
   '#tanosieNav .navright{display:flex;align-items:center;gap:9px}'+
   '#tanosieNav .hello{font-size:13px;color:#8b967f;font-weight:700;white-space:nowrap}'+
-  '#tanosieNav .language{border:1px solid #dce8d4;border-radius:13px;padding:10px 12px;background:#f4f8ef;color:#426447;font-size:13px;font-weight:900;cursor:pointer}'+\n  '#tanosieNav .logout{border:0;border-radius:13px;padding:11px 14px;background:#fff0e8;color:#a56b4e;font-size:13px;font-weight:800;cursor:pointer}'+
+  '#tanosieNav .language{border:1px solid #dce8d4;border-radius:13px;padding:10px 12px;background:#f4f8ef;color:#426447;font-size:13px;font-weight:900;cursor:pointer}'+
+  '#tanosieNav .logout{border:0;border-radius:13px;padding:11px 14px;background:#fff0e8;color:#a56b4e;font-size:13px;font-weight:800;cursor:pointer}'+
   '#tanosieNav .sparkle{position:absolute;right:18px;top:-8px;color:#e8b66a;font-size:18px}'+
   '@media(max-width:820px){#tanosieNav .navshell{flex-wrap:wrap;gap:10px;padding:12px}#tanosieNav .navlinks{order:3;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#tanosieNav .navlink{justify-content:center;background:#fbfcf7;border-color:#edf0e7;padding:10px 8px}#tanosieNav .navright{margin-left:auto}}'+
   '@media(max-width:480px){#tanosieNav .brand{min-width:0}#tanosieNav .mascot{width:42px;height:42px;flex-basis:42px}#tanosieNav .brandname{font-size:17px}#tanosieNav .brandtag{font-size:10px}#tanosieNav .hello{display:none}#tanosieNav .logout{padding:10px 11px}#tanosieNav .navlink{font-size:14px;min-height:48px}}';
@@ -35,7 +36,9 @@
     const displayName=isAdmin?'관리자님':'가족 여러분';
     const links=[{href:'home.html',label:'첫 화면',icon:icons.home},{href:'calendar.html',label:'가족 달력',icon:icons.calendar},{href:'family.html',label:'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:'가족 건강',icon:icons.health},{href:'mbti.html',label:'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:'관리자 메뉴',icon:icons.admin}]:[])];
     root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">우리 가족, 오늘도 다정하게</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+', 반가워요 ♡</span><button class="logout" type="button" id="tanosieNavLogout">로그아웃</button></div></header>';
-    root.querySelector('#tanosieLanguage').addEventListener('click',()=>{const next=window.tanosieI18n?.getLanguage()==='zh'?'ko':'zh';window.tanosieI18n?.setLanguage(next);root.querySelector('#tanosieLanguage').textContent=next==='zh'?'한국어':'中文';});\n    document.addEventListener('tanosie-language-change',e=>{const b=root.querySelector('#tanosieLanguage');if(b)b.textContent=e.detail.language==='zh'?'한국어':'中文';});\n    root.querySelector('#tanosieNavLogout').addEventListener('click',()=>{const existing=document.getElementById('logout');if(existing)existing.click();else location.href='index.html';});
+    root.querySelector('#tanosieLanguage').addEventListener('click',()=>{const next=window.tanosieI18n?.getLanguage()==='zh'?'ko':'zh';window.tanosieI18n?.setLanguage(next);root.querySelector('#tanosieLanguage').textContent=next==='zh'?'한국어':'中文';});
+    document.addEventListener('tanosie-language-change',e=>{const b=root.querySelector('#tanosieLanguage');if(b)b.textContent=e.detail.language==='zh'?'한국어':'中文';});
+    root.querySelector('#tanosieNavLogout').addEventListener('click',()=>{const existing=document.getElementById('logout');if(existing)existing.click();else location.href='index.html';});
   }
   window.tanosieSetRole=(role)=>{currentRole=role;render();};
   render();
