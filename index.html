@@ -80,8 +80,11 @@ form.addEventListener('submit', async (e) => {
   button.textContent = '로그인 확인 중… · 正在登录…';
   message.textContent = '';
   try {
+    // 관리자 로그인 별칭: tanosie -> 실제 Supabase 이메일 tanosie@qq.com
+    // 가족 계정은 기존 규칙(loginId@tanosie.com)을 유지합니다.
+    const authEmail = loginId === 'tanosie' ? 'tanosie@qq.com' : loginId + '@tanosie.com';
     const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: loginId + '@tanosie.com',
+      email: authEmail,
       password
     });
     if (error) throw error;
