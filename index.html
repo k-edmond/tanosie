@@ -55,13 +55,50 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
     <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
     <button class="login" type="submit">로그인 · 登录</button>
   </form>
-  <div id="message" class="notice">이 화면은 첫 디자인 미리보기입니다. 계정 로그인은 Supabase 연결 후 활성화됩니다.<br>当前为页面预览，账号登录将在连接 Supabase 后启用。</div>
+  <div id="message" class="notice" role="status">가족 아이디와 비밀번호로 로그인하세요.<br>请使用家庭账号和密码登录。</div>
   <div class="admin"><a href="admin.html">관리자 메뉴 · 管理员入口</a></div>
   <div class="foot">A PRIVATE PLACE FOR OUR FAMILY · TANOSIE.COM</div>
 </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('message').textContent='로그인 기능은 아직 연결 전입니다. Supabase 설정 후 사용할 수 있습니다. · 登录功能尚未启用，请等待系统连接。';});
+const SUPABASE_URL = 'https://twqpipegqnznhmngzmqn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const form = document.getElementById('loginForm');
+const message = document.getElementById('message');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const loginId = document.getElementById('familyId').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+  if (!/^[a-z0-9_-]{3,32}$/.test(loginId)) {
+    message.textContent = '아이디 형식을 확인해 주세요. · 请检查账号格式。';
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  button.textContent = '로그인 확인 중… · 正在登录…';
+  message.textContent = '';
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: loginId + '@tanosie.com',
+      password
+    });
+    if (error) throw error;
+    const { data: account, error: accountError } = await supabaseClient
+      .from('app_users').select('role,family_id').eq('user_id', data.user.id).single();
+    if (accountError || !account) {
+      await supabaseClient.auth.signOut();
+      throw new Error('계정 권한이 아직 등록되지 않았습니다. 관리자에게 문의하세요. · 账号权限尚未配置。');
+    }
+    location.href = account.role === 'admin' ? 'admin.html' : 'village.html';
+  } catch (err) {
+    message.textContent = err.message || '로그인에 실패했습니다. · 登录失败。';
+  } finally {
+    button.disabled = false;
+    button.textContent = '로그인 · 登录';
+  }
+});
 </script>
 </body>
 </html>
