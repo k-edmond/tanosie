@@ -35,7 +35,7 @@ button.secondary{background:#eeeafb;color:#5b4c9b}button.ghost{background:#f4f6e
    <button type="button" data-command="bold" title="굵게"><b>B</b></button><button type="button" data-command="italic" title="기울임"><i>I</i></button><button type="button" data-command="underline" title="밑줄"><u>U</u></button>
    <input type="color" id="fontColor" value="#455548" title="글자 색상">
    <button type="button" id="insertTable" class="secondary">표 삽입</button>
-   <button type="button" id="insertEmoji" class="secondary">😊 이모티콘</button>
+   <select id="emojiSelect" aria-label="이모티콘 선택" style="width:82px;min-width:82px"><option>😊</option><option>❤️</option><option>💜</option><option>🎉</option><option>🐰</option><option>🌷</option><option>✨</option><option>👍</option><option>🥰</option><option>🎂</option></select><button type="button" id="insertEmoji" class="secondary">이모티콘 넣기</button>
    <button type="button" id="attachPhoto" class="secondary">📷 사진 첨부</button>
   </div>
   <div id="postEditor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="가족에게 전하고 싶은 이야기를 적어보세요."></div>
@@ -55,9 +55,9 @@ let user=null,account=null,profile=null,editingId=null,posts=[],comments=[],reac
 const tr=(ko,zh)=>window.tanosieI18n?.getLanguage?.()==='zh'?zh:ko;
 function sanitizeHTML(html){
  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
- const allowed=new Set(['P','DIV','BR','SPAN','B','STRONG','I','EM','U','S','UL','OL','LI','BLOCKQUOTE','TABLE','TBODY','THEAD','TR','TD','TH','H1','H2','H3','A','IMG']);
+ const allowed=new Set(['P','DIV','BR','SPAN','B','STRONG','I','EM','U','S','UL','OL','LI','BLOCKQUOTE','TABLE','TBODY','THEAD','TR','TD','TH','H1','H2','H3','A','IMG','FONT']);
  const walk=node=>{[...node.childNodes].forEach(child=>{if(child.nodeType===1){if(!allowed.has(child.tagName)){if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','SVG'].includes(child.tagName)){child.remove();return}walk(child);child.replaceWith(...child.childNodes);return}
-  [...child.attributes].forEach(attr=>{const k=attr.name.toLowerCase();if(k.startsWith('on')||k==='src'||k==='srcset'||k==='contenteditable'){child.removeAttribute(attr.name);return}if(k==='style'){const st=child.style;const safe={};['color','font-family','font-size','font-weight','font-style','text-decoration','text-align','background-color'].forEach(p=>{const v=st.getPropertyValue(p);if(v&&!/url|expression|javascript/i.test(v))safe[p]=v});child.removeAttribute('style');child.style.cssText=Object.entries(safe).map(([a,b])=>a+':'+b).join(';');return}if(['colspan','rowspan','href','target','rel','data-storage-path','alt'].includes(k))return;child.removeAttribute(attr.name)});
+  [...child.attributes].forEach(attr=>{const k=attr.name.toLowerCase();if(k.startsWith('on')||k==='src'||k==='srcset'||k==='contenteditable'){child.removeAttribute(attr.name);return}if(k==='face'){child.style.fontFamily=attr.value;child.removeAttribute(attr.name);return}if(k==='size'){const sizes={'1':'11px','2':'13px','3':'16px','4':'18px','5':'24px','6':'30px','7':'36px'};child.style.fontSize=sizes[attr.value]||'16px';child.removeAttribute(attr.name);return}if(k==='color'){if(/^#[0-9a-f]{3,8}$/i.test(attr.value))child.style.color=attr.value;child.removeAttribute(attr.name);return}if(k==='style'){const st=child.style;const safe={};['color','font-family','font-size','font-weight','font-style','text-decoration','text-align','background-color'].forEach(p=>{const v=st.getPropertyValue(p);if(v&&!/url|expression|javascript/i.test(v))safe[p]=v});child.removeAttribute('style');child.style.cssText=Object.entries(safe).map(([a,b])=>a+':'+b).join(';');return}if(['colspan','rowspan','href','target','rel','data-storage-path','alt'].includes(k))return;child.removeAttribute(attr.name)});
   if(child.tagName==='A'){const href=child.getAttribute('href')||'';if(!/^(https?:|mailto:)/i.test(href))child.removeAttribute('href');child.setAttribute('rel','noopener noreferrer')}
   if(child.tagName==='IMG'){const path=child.getAttribute('data-storage-path');if(!path||!path.startsWith(user.id+'/'))child.remove();else{child.setAttribute('alt',child.getAttribute('alt')||'가족 사진');child.removeAttribute('src')}}
   walk(child)
@@ -80,7 +80,7 @@ document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click
 $('fontName').addEventListener('change',()=>toolbarCommand('fontName',$('fontName').value));
 $('fontSize').addEventListener('change',()=>toolbarCommand('fontSize',$('fontSize').value));
 $('fontColor').addEventListener('input',()=>toolbarCommand('foreColor',$('fontColor').value));
-$('insertEmoji').onclick=()=>{const emoji=prompt('넣을 이모티콘을 선택하거나 입력해 주세요.','😊 ❤️ 🎉 🐰 🌷 ✨');if(emoji){$('postEditor').focus();document.execCommand('insertText',false,emoji)}};
+$('insertEmoji').onclick=()=>{$('postEditor').focus();document.execCommand('insertText',false,$('emojiSelect').value)};
 $('insertTable').onclick=()=>{const rows=Math.max(1,Math.min(8,Number(prompt('표 행 수 (1~8)','3'))||0)),cols=Math.max(1,Math.min(8,Number(prompt('표 열 수 (1~8)','3'))||0));if(!rows||!cols)return;const html='<table><tbody>'+Array.from({length:rows},()=>'<tr>'+Array.from({length:cols},()=>'<td><br></td>').join('')+'</tr>').join('')+'</tbody></table><p><br></p>';toolbarCommand('insertHTML',html)};
 $('attachPhoto').onclick=()=>$('fileInput').click();
 $('fileInput').addEventListener('change',async e=>{await attachFiles([...e.target.files]);e.target.value=''});
