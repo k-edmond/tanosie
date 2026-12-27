@@ -16,7 +16,9 @@
   '#tanosieNav .logout{border:0;border-radius:13px;padding:11px 14px;background:#fff0e8;color:#a56b4e;font-size:13px;font-weight:800;cursor:pointer}'+
   '#tanosieNav .sparkle{position:absolute;right:18px;top:-8px;color:#e8b66a;font-size:18px}'+
   '@media(max-width:820px){#tanosieNav .navshell{flex-wrap:wrap;gap:10px;padding:12px}#tanosieNav .navlinks{order:3;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#tanosieNav .navlink{justify-content:center;background:#fbfcf7;border-color:#edf0e7;padding:10px 8px}#tanosieNav .navright{margin-left:auto}}'+
-  '@media(max-width:480px){#tanosieNav .brand{min-width:0}#tanosieNav .mascot{width:42px;height:42px;flex-basis:42px}#tanosieNav .brandname{font-size:17px}#tanosieNav .brandtag{font-size:10px}#tanosieNav .hello{display:none}#tanosieNav .logout{padding:10px 11px}#tanosieNav .navlink{font-size:14px;min-height:48px}}';
+  '@media(max-width:480px){#tanosieNav .brand{min-width:0}#tanosieNav .mascot{width:42px;height:42px;flex-basis:42px}#tanosieNav .brandname{font-size:17px}#tanosieNav .brandtag{font-size:10px}#tanosieNav .hello{display:none}#tanosieNav .logout{padding:10px 11px}#tanosieNav .navlink{font-size:14px;min-height:48px}}'+
+  '#tanosieNav .password{border:1px solid #dce8d4;border-radius:13px;padding:11px 13px;background:#edf4e8;color:#426447;font-size:13px;font-weight:850;cursor:pointer}'+
+  '#tanosiePasswordDialog{border:0;border-radius:22px;padding:0;width:min(92vw,440px);box-shadow:0 24px 70px #253c2d38}#tanosiePasswordDialog::backdrop{background:#20342666}#tanosiePasswordDialog form{padding:24px;background:#fffefa;color:#334438}#tanosiePasswordDialog h2{margin:0 0 8px;color:#31563d}#tanosiePasswordDialog p{color:#788579;font-size:13px;line-height:1.6}#tanosiePasswordDialog label{display:block;margin:13px 0 6px;font-weight:750;font-size:13px}#tanosiePasswordDialog input{width:100%;height:46px;border:1px solid #dfe5d8;border-radius:11px;padding:10px;font:inherit}#tanosiePasswordDialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}#tanosiePasswordDialog button{border:0;border-radius:11px;padding:11px 15px;background:#557b59;color:white;font-weight:800;cursor:pointer}#tanosiePasswordDialog button.secondary{background:#e8eee3;color:#31563d}#tanosiePasswordDialog .message{min-height:22px;margin-top:10px;font-size:13px;color:#9b5142}
   const icons = {
     home:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10.8 9-7 9 7v9.1a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 19.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-6.5h6V21" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     calendar:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m8 15 2.2 2L16 12" stroke="#d99a62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -37,10 +39,44 @@
     const zh=window.tanosieI18n?.getLanguage()==='zh';
     const links=[{href:'home.html',label:zh?'首页':'첫 화면',icon:icons.home},{href:'calendar.html',label:zh?'家庭日历':'가족 달력',icon:icons.calendar},{href:'board.html',label:zh?'家庭留言板':'가족 게시판',icon:icons.calendar},{href:'family.html',label:zh?'家庭信息·积分':'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:zh?'家庭健康':'가족 건강',icon:icons.health},{href:'mbti.html',label:zh?'MBTI 测试':'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:zh?'管理员菜单':'관리자 메뉴',icon:icons.admin}]:[])];
     const languageLabel=zh?'한국어':'中文';
-    root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">'+(zh?'家人之间，温暖每一天':'우리 가족, 오늘도 다정하게')+'</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+(zh?', 欢迎回来 ♡':', 반가워요 ♡')+'</span><button class="language" type="button" id="tanosieLanguage" aria-label="언어 변경">'+languageLabel+'</button><button class="logout" type="button" id="tanosieNavLogout">'+(zh?'退出登录':'로그아웃')+'</button></div></header>';
+    root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">'+(zh?'家人之间，温暖每一天':'우리 가족, 오늘도 다정하게')+'</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+(zh?', 欢迎回来 ♡':', 반가워요 ♡')+'</span><button class="password" type="button" id="tanosieChangePassword">'+(zh?'修改密码':'비밀번호 변경')+'</button><button class="language" type="button" id="tanosieLanguage" aria-label="언어 변경">'+languageLabel+'</button><button class="logout" type="button" id="tanosieNavLogout">'+(zh?'退出登录':'로그아웃')+'</button></div></header>';
     root.querySelector('#tanosieLanguage').addEventListener('click',()=>{const next=window.tanosieI18n?.getLanguage()==='zh'?'ko':'zh';window.tanosieI18n?.setLanguage(next);});
+    root.querySelector('#tanosieChangePassword').addEventListener('click',()=>openPasswordDialog());
+
     root.querySelector('#tanosieNavLogout').addEventListener('click',()=>{const existing=document.getElementById('logout');if(existing)existing.click();else location.href='index.html';});
   }
+
+  function openPasswordDialog(){
+    let dialog=document.getElementById('tanosiePasswordDialog');
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.id='tanosiePasswordDialog';
+      document.body.appendChild(dialog);
+      dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+      dialog.addEventListener('submit',async e=>{
+        if(e.target.id!=='tanosiePasswordForm')return;e.preventDefault();
+        const zh=window.tanosieI18n?.getLanguage()==='zh',current=dialog.querySelector('#currentPassword').value,next=dialog.querySelector('#newPassword').value,confirmNext=dialog.querySelector('#confirmPassword').value,msg=dialog.querySelector('#passwordMessage'),btn=dialog.querySelector('#passwordSubmit');
+        msg.textContent='';
+        if(next.length<8){msg.textContent=zh?'新密码至少需要 8 个字符。':'새 비밀번호는 8자 이상이어야 합니다.';return}
+        if(next!==confirmNext){msg.textContent=zh?'两次输入的新密码不一致。':'새 비밀번호가 서로 일치하지 않습니다.';return}
+        if(current===next){msg.textContent=zh?'新密码不能与当前密码相同。':'새 비밀번호는 현재 비밀번호와 달라야 합니다.';return}
+        btn.disabled=true;btn.textContent=zh?'正在保存…':'변경 중…';
+        try{
+          const client=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
+          const {data,error}=await client.auth.getUser();if(error||!data.user?.email)throw error||new Error('로그인 계정을 확인하지 못했습니다.');
+          const verified=await client.auth.signInWithPassword({email:data.user.email,password:current});
+          if(verified.error)throw new Error(zh?'当前密码不正确。':'현재 비밀번호가 올바르지 않습니다.');
+          const changed=await client.auth.updateUser({password:next});if(changed.error)throw changed.error;
+          msg.style.color='#3e7a4b';msg.textContent=zh?'密码修改成功。':'비밀번호가 변경되었습니다.';
+          dialog.querySelector('#tanosiePasswordForm').reset();setTimeout(()=>dialog.close(),900);
+        }catch(err){msg.style.color='#9b5142';msg.textContent=(zh?'修改失败：':'변경 실패: ')+(err.message||'Unknown error')}
+        finally{btn.disabled=false;btn.textContent=zh?'保存新密码':'새 비밀번호 저장'}
+      });
+    }
+    const zh=window.tanosieI18n?.getLanguage()==='zh';
+    dialog.innerHTML='<form id="tanosiePasswordForm"><h2>'+(zh?'修改个人密码':'내 비밀번호 변경')+'</h2><p>'+(zh?'请先输入当前密码，再设置新的密码。新密码至少 8 个字符。':'현재 비밀번호를 확인한 뒤 새 비밀번호를 설정합니다. 새 비밀번호는 8자 이상으로 입력해 주세요.')+'</p><label for="currentPassword">'+(zh?'当前密码':'현재 비밀번호')+'</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">'+(zh?'新密码':'새 비밀번호')+'</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required><label for="confirmPassword">'+(zh?'确认新密码':'새 비밀번호 확인')+'</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required><div class="message" id="passwordMessage" role="status"></div><div class="actions"><button type="button" class="secondary" id="passwordCancel">'+(zh?'取消':'취소')+'</button><button type="submit" id="passwordSubmit">'+(zh?'保存新密码':'새 비밀번호 저장')+'</button></div></form>';
+    dialog.querySelector('#passwordCancel').onclick=()=>dialog.close();dialog.showModal();dialog.querySelector('#currentPassword').focus();
+  }
+
   document.addEventListener('tanosie-language-change',()=>render());
   window.tanosieSetRole=(role)=>{currentRole=role;render();};
   render();
