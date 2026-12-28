@@ -51,7 +51,7 @@ button.secondary{background:#eeeafb;color:#5b4c9b}button.ghost{background:#f4f6e
 <script>
 const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');window.tanosieSb=sb;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,account=null,profile=null,editingId=null,posts=[],comments=[],reactions=[];
+let user=null,account=null,profile=null,editingId=null,posts=[],comments=[],reactions=[],avatarByProfile={};
 const tr=(ko,zh)=>window.tanosieI18n?.getLanguage?.()==='zh'?zh:ko;
 function applyLanguage(){
  const zh=window.tanosieI18n?.getLanguage?.()==='zh';document.documentElement.lang=zh?'zh':'ko';
