@@ -86,7 +86,7 @@
   }
 
   document.addEventListener('tanosie-language-change',()=>render());
-  window.tanosieSetRole=(role)=>{currentRole=role;render();};window.tanosieSetAccountIdentity=(identity)=>{window.tanosieAccountIdentity=identity||null;render();};window.tanosieSetProfileContext=(profile)=>{window.tanosieProfileContext=profile||null;render();};
+  window.tanosieSetRole=(role)=>{currentRole=role;render();};window.tanosieSetAccountIdentity=(identity)=>{window.tanosieAccountIdentity=identity||null;render();if(identity&&window.tanosieSb){(async()=>{try{const {data:a}=await window.tanosieSb.from('app_users').select('profile_id').eq('user_id',(await window.tanosieSb.auth.getUser()).data.user.id).maybeSingle();if(!a?.profile_id)return;const {data:p}=await window.tanosieSb.from('family_profiles').select('display_name,avatar_path').eq('id',a.profile_id).maybeSingle();if(!p)return;let avatarUrl='';if(p.avatar_path){const {data:signed}=await window.tanosieSb.storage.from('family-board').createSignedUrl(p.avatar_path,3600);avatarUrl=signed?.signedUrl||'';}window.tanosieSetProfileContext({displayName:p.display_name,avatarUrl});}catch(e){}})()}};window.tanosieSetProfileContext=(profile)=>{window.tanosieProfileContext=profile||null;render();};
   render();
 
 })();
