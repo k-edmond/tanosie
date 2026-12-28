@@ -11,7 +11,7 @@
   '#tanosieNav .navlink:hover{background:#f4f6ec;color:#3e6846;transform:translateY(-1px)}'+
   '#tanosieNav .navlink.active{background:#eaf2e4;border-color:#dce9d4;color:#3e6846;box-shadow:inset 0 -2px 0 #b8d0ac}'+
   '#tanosieNav .navright{display:flex;align-items:center;gap:9px}'+
-  '#tanosieNav .hello{font-size:13px;color:#8b967f;font-weight:700;white-space:nowrap}'+
+  '#tanosieNav .hello{display:flex;align-items:center;gap:8px;font-size:13px;color:#8b967f;font-weight:700;white-space:nowrap}'+ '#tanosieNav .navavatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #e5eddf;background:#f4f6ec}#tanosieNav .navavatar.placeholder{display:grid;place-items:center;font-size:19px}'+
   '#tanosieNav .language{border:1px solid #dce8d4;border-radius:13px;padding:10px 12px;background:#f4f8ef;color:#426447;font-size:13px;font-weight:900;cursor:pointer}'+
   '#tanosieNav .logout{border:0;border-radius:13px;padding:11px 14px;background:#fff0e8;color:#a56b4e;font-size:13px;font-weight:800;cursor:pointer}'+
   '#tanosieNav .sparkle{position:absolute;right:18px;top:-8px;color:#e8b66a;font-size:18px}'+
@@ -44,7 +44,7 @@
   function render(){
     const path=location.pathname.split('/').pop()||'index.html';
     const isAdmin=currentRole==='admin';
-    const identity=window.tanosieAccountIdentity,zh=window.tanosieI18n?.getLanguage()==='zh';const identityName=identity?.display_name?(zh?(window.tanosieI18n?.t(identity.display_name)||identity.display_name):identity.display_name)+(identity.login_id?' · '+identity.login_id:''):'';const displayName=isAdmin?(zh?'管理员':'관리자님'):(identityName|| (zh?'家人们':'가족 여러분'));
+    const identity=window.tanosieAccountIdentity,profile=window.tanosieProfileContext,zh=window.tanosieI18n?.getLanguage()==='zh';const identityName=identity?.display_name?(zh?(window.tanosieI18n?.t(identity.display_name)||identity.display_name):identity.display_name):'';const displayName=isAdmin?(zh?'管理员':'관리자님'):(identityName||profile?.displayName|| (zh?'家人们':'가족 여러분'));
     const links=[{href:'home.html',label:zh?'首页':'첫 화면',icon:icons.home},{href:'calendar.html',label:zh?'家庭日历':'가족 달력',icon:icons.calendar},{href:'board.html',label:zh?'家庭留言板':'가족 게시판',icon:icons.calendar},{href:'family.html',label:zh?'家庭信息·积分':'가족 정보·포인트',icon:icons.calendar},{href:'health.html',label:zh?'家庭健康':'가족 건강',icon:icons.health},{href:'mbti.html',label:zh?'MBTI 测试':'MBTI 검사',icon:icons.mbti},...(isAdmin?[{href:'admin.html',label:zh?'管理员菜单':'관리자 메뉴',icon:icons.admin}]:[])];
     const languageLabel=zh?'한국어':'中文';
     root.innerHTML='<header class="navshell"><span class="sparkle" aria-hidden="true">✦</span><a class="brand" href="home.html">'+mascot+'<span><span class="brandname">TANOSIE</span><span class="brandtag" style="display:block">'+(zh?'家人之间，温暖每一天':'우리 가족, 오늘도 다정하게')+'</span></span></a><nav class="navlinks" aria-label="주요 메뉴">'+links.map(x=>'<a class="navlink '+(path===x.href?'active':'')+'" href="'+x.href+'" '+(path===x.href?'aria-current="page"':'')+'>'+x.icon+'<span>'+x.label+'</span></a>').join('')+'</nav><div class="navright"><span class="hello">'+displayName+(zh?', 欢迎回来 ♡':', 반가워요 ♡')+'</span><button class="password" type="button" id="tanosieChangePassword">'+(zh?'修改密码':'비밀번호 변경')+'</button><button class="language" type="button" id="tanosieLanguage" aria-label="언어 변경">'+languageLabel+'</button><button class="logout" type="button" id="tanosieNavLogout">'+(zh?'退出登录':'로그아웃')+'</button></div></header>';
@@ -86,7 +86,7 @@
   }
 
   document.addEventListener('tanosie-language-change',()=>render());
-  window.tanosieSetRole=(role)=>{currentRole=role;render();};window.tanosieSetAccountIdentity=(identity)=>{window.tanosieAccountIdentity=identity||null;render();};
+  window.tanosieSetRole=(role)=>{currentRole=role;render();};window.tanosieSetAccountIdentity=(identity)=>{window.tanosieAccountIdentity=identity||null;render();};window.tanosieSetProfileContext=(profile)=>{window.tanosieProfileContext=profile||null;render();};
   render();
 
 })();
