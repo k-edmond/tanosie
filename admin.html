@@ -42,13 +42,14 @@ let isAdmin=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadAdminActivity(){
  const [groupsRes,logsRes,ledgerRes]=await Promise.all([
-  sb.from('family_profiles').select('family_id,household_label').order('household_label'),
-  sb.from('family_login_logs').select('family_id,logged_in_at,points_awarded').order('logged_in_at',{ascending:false}).limit(500),
+  sb.from('family_profiles').select('id,display_name,family_id,household_label').order('household_label'),
+  sb.from('family_login_logs').select('family_id,profile_id,logged_in_at,points_awarded').order('logged_in_at',{ascending:false}).limit(500),
   sb.from('points_ledger').select('family_id,points,reason,reference_date,created_at').order('created_at',{ascending:false}).limit(1000)
  ]);
  for(const r of [groupsRes,logsRes,ledgerRes])if(r.error)throw r.error;
  const groupMap=new Map();for(const p of groupsRes.data||[]){if(!groupMap.has(p.family_id))groupMap.set(p.family_id,new Set());groupMap.get(p.family_id).add(p.household_label||'가족')}
  const families=[...groupMap].map(([id,labels])=>({id,display_name:[...labels].join(' / ')})),names=Object.fromEntries(families.map(x=>[x.id,x.display_name]));
+ const memberNames=Object.fromEntries((groupsRes.data||[]).map(p=>[p.id,p.display_name]));
  const filter=document.getElementById('adminFamilyFilter');
  filter.innerHTML='<option value="all">전체 가족</option>'+families.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+'</option>').join('');
  function render(){
@@ -57,10 +58,10 @@ async function loadAdminActivity(){
   const ledger=(ledgerRes.data||[]).filter(x=>selected==='all'||x.family_id===selected);
   document.getElementById('adminTotalPoints').textContent=ledger.reduce((s,x)=>s+Number(x.points||0),0).toLocaleString('ko-KR')+'점';
   document.getElementById('adminLoginCount').textContent=logs.length+'건 (최근 최대 500건)';
-  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  document.getElementById('adminTodayCount').textContent=new Set(logs.filter(x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.logged_in_at))===today).map(x=>x.family_id)).size+'가족';
-  const dt=v=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
-  document.getElementById('adminLoginLogs').innerHTML=logs.length?'<table class="list"><thead><tr><th>가족</th><th>로그인 시각</th><th>적립</th></tr></thead><tbody>'+logs.map(x=>'<tr><td>'+esc(names[x.family_id]||'가족')+'</td><td>'+esc(dt(x.logged_in_at))+'</td><td>'+(Number(x.points_awarded)>0?'+'+x.points_awarded+'점':'0점')+'</td></tr>').join('')+'</tbody></table>':'선택한 조건의 로그인 기록이 없습니다.';
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  document.getElementById('adminTodayCount').textContent=new Set(logs.filter(x=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.logged_in_at))===today).map(x=>x.family_id)).size+'가족';
+  const dt=v=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
+  document.getElementById('adminLoginLogs').innerHTML=logs.length?'<table class="list"><thead><tr><th>가족</th><th>로그인한 구성원</th><th>로그인 시각</th><th>적립</th></tr></thead><tbody>'+logs.map(x=>'<tr><td>'+esc(names[x.family_id]||'가족')+'</td><td><b>'+esc(memberNames[x.profile_id]||'이름 미기록')+'</b></td><td>'+esc(dt(x.logged_in_at))+'</td><td>'+(Number(x.points_awarded)>0?'+'+x.points_awarded+'점':'0점')+'</td></tr>').join('')+'</tbody></table>':'선택한 조건의 로그인 기록이 없습니다.';
   document.getElementById('adminPointLogs').innerHTML=ledger.length?'<table class="list"><thead><tr><th>가족</th><th>적립 일자</th><th>유형</th><th>포인트</th></tr></thead><tbody>'+ledger.map(x=>'<tr><td>'+esc(names[x.family_id]||'가족')+'</td><td>'+esc(x.reference_date||'')+'</td><td>'+esc(x.reason==='daily_login'?'매일 로그인':'포인트 적립')+'</td><td>'+(Number(x.points)>0?'+':'')+Number(x.points).toLocaleString('ko-KR')+'점</td></tr>').join('')+'</tbody></table>':'선택한 조건의 포인트 내역이 없습니다.';
  }
  filter.addEventListener('change',render);render();
