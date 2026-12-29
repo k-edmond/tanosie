@@ -17,6 +17,22 @@
 .panel{padding:66px 52px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:11px;letter-spacing:2px;color:#9aa58f;font-weight:700}.panel h2{font-size:27px;margin:12px 0 8px;color:#344b38}.sub{font-size:13px;color:#899387;margin:0 0 34px;line-height:1.7}
 label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8px}.field{width:100%;height:50px;border:1px solid #e1e7dc;border-radius:13px;background:#fbfcf8;padding:0 15px;font-size:14px;color:#344b38;outline:none}.field:focus{border-color:#8da98b;box-shadow:0 0 0 3px #8da98b20}.login{width:100%;height:52px;margin-top:26px;border:0;border-radius:14px;background:var(--green);color:white;font-weight:750;font-size:15px;cursor:pointer;box-shadow:0 8px 18px #557b5928}.login:hover{background:var(--deep)}.notice{text-align:center;font-size:11px;color:#a0a99d;margin-top:23px;line-height:1.7}.admin{text-align:center;margin-top:18px;font-size:12px;color:#879487}.admin a{color:#668269;text-decoration:none}.admin a:hover{text-decoration:underline}.foot{font-size:10px;color:#a5ada1;letter-spacing:.4px}
 @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:0}.visual{padding:28px 26px 24px}.illustration{margin:8px 0}.illustration svg{max-height:220px}.visual h1{font-size:23px}.panel{padding:34px 28px 38px}.foot{margin-top:24px}}
+
+.moodcheckin{position:fixed;inset:0;z-index:9999;background:#26362980;display:grid;place-items:center;padding:18px}
+.moodcheckin[hidden]{display:none}
+.moodcheckinbox{width:min(100%,560px);max-height:min(88vh,760px);overflow:auto;background:#fffefa;border:1px solid #e7eadf;border-radius:24px;padding:24px;box-shadow:0 24px 70px #26362935}
+.moodcheckinbox h2{margin:0 0 6px;color:#365b40;font-size:23px}
+.moodcheckinbox p{margin:0 0 16px;color:#7b8979;font-size:13px;line-height:1.65}
+.moodcheckinchoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto;padding:2px}
+.moodcheckinchoice{border:1px solid #e7ebdf;background:#fbfcf7;border-radius:13px;padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#586b58;cursor:pointer;min-width:0}
+.moodcheckinchoice .emoji{font-size:23px}.moodcheckinchoice .label{font-size:11px;font-weight:700}
+.moodcheckinchoice.active{border-color:#7eaa7b;background:#eaf3e5;box-shadow:0 0 0 2px #8bac7925}
+.moodcheckinsupport{display:flex;align-items:center;gap:8px;margin:15px 0;color:#687867;font-size:13px}
+.moodcheckinstatus{min-height:20px;color:#a35f4f;font-size:12px;margin:8px 0}
+.moodcheckinactions{display:flex;gap:9px;justify-content:flex-end;margin-top:12px}
+.moodcheckinactions button{border:0;border-radius:12px;padding:12px 17px;font-weight:750;cursor:pointer}
+.moodcheckinskip{background:#f0f2eb;color:#697668}.moodcheckinsave{background:#557b59;color:white}
+@media(max-width:440px){.moodcheckinbox{padding:19px;border-radius:19px}.moodcheckinbox h2{font-size:20px}.moodcheckinchoices{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.moodcheckinchoice{padding:8px 2px}.moodcheckinchoice .emoji{font-size:21px}.moodcheckinactions button{flex:1}}
 </style>
 </head>
 <body>
@@ -64,6 +80,35 @@ label{display:block;font-size:12px;font-weight:700;color:#657466;margin:17px 0 8
 <script>
 if (window.location.search && /(?:familyId|password)=/i.test(window.location.search)) { history.replaceState(null, '', window.location.pathname + window.location.hash); }
 
+
+const LOGIN_MOODS=[
+ ['joy','😄','기쁨','开心'],['down','🌧️','우울','低落'],['meh','😕','별로','不太好'],['sad','😢','슬픔','难过'],['discouraged','😞','낙담','气馁'],['heartbroken','💔','상심','心碎'],['disappointed','😣','실망','失望'],['cheering','🎉','환호','欢呼'],['chaos','🤯','개판','一团糟'],['messy','🫠','엉망','乱糟糟'],['good','😊','좋아','挺好'],['neutral','😐','그냥','一般般'],['crazy','🤪','미침','疯啦'],['awesome','🤩','대박','太棒了'],['hurt','🥺','서운','委屈'],['calm','😌','평온','平静'],['tired','😴','피곤','疲惫'],['worried','😟','걱정','担心'],['lonely','🫥','외로움','孤单'],['grateful','🙏','고마움','感恩'],['excited','💓','설렘','期待'],['angry','😠','화남','生气'],['frustrated','😤','답답','郁闷'],['anxious','😬','불안','不安'],['proud','💪','든든','踏实']
+];
+async function promptDailyMood(profileId,familyId){
+ const modal=document.getElementById('moodCheckin'),choices=document.getElementById('moodCheckinChoices'),status=document.getElementById('moodCheckinStatus'),save=document.getElementById('moodCheckinSave'),skip=document.getElementById('moodCheckinSkip'),support=document.getElementById('moodCheckinSupport');
+ const zh=window.tanosieI18n?.getLanguage?.()==='zh';
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+ let displayName='';
+ try{const {data:p}=await supabaseClient.from('family_profiles').select('display_name').eq('id',profileId).maybeSingle();displayName=p?.display_name||''}catch(e){}
+ document.getElementById('moodCheckinTitle').textContent=displayName?(zh?displayName+'，今天心情怎么样？🌷':displayName+'님, 오늘 기분은 어때요? 🌷'):(zh?'今天心情怎么样？🌷':'오늘 기분은 어때요? 🌷');
+ let current=null;
+ try{const {data,error}=await supabaseClient.from('family_daily_moods').select('mood_key,ask_for_support').eq('profile_id',profileId).eq('mood_date',today).maybeSingle();if(error)throw error;current=data}catch(e){console.warn('Could not load existing daily mood:',e)}
+ let selected=current?.mood_key||'';
+ choices.innerHTML=LOGIN_MOODS.map(m=>'<button type="button" class="moodcheckinchoice '+(selected===m[0]?'active':'')+'" data-key="'+m[0]+'" aria-pressed="'+(selected===m[0]?'true':'false')+'"><span class="emoji">'+m[1]+'</span><span class="label">'+(zh?m[3]:m[2])+'</span></button>').join('');
+ support.checked=!!current?.ask_for_support;
+ status.textContent=current?(zh?'今天已经选择过心情，可以在这里修改。':'오늘 이미 선택한 기분이 있어요. 여기서 바꿀 수 있어요.'):'';
+ modal.hidden=false;
+ return new Promise(resolve=>{
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;modal.hidden=true;resolve()};
+  const onSkip=()=>finish();
+  const onChoose=e=>{const btn=e.target.closest('[data-key]');if(!btn)return;selected=btn.dataset.key;choices.querySelectorAll('[data-key]').forEach(x=>{const active=x.dataset.key===selected;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active))});status.textContent=''};
+  const onSave=async()=>{if(!selected){status.textContent=zh?'请选择今天的心情，或点击跳过。':'오늘의 기분을 선택하거나 건너뛰기를 눌러주세요.';return}save.disabled=true;skip.disabled=true;status.textContent=zh?'正在保存…':'저장 중…';try{const {error}=await supabaseClient.from('family_daily_moods').upsert({profile_id:profileId,family_id:familyId,mood_date:today,mood_key:selected,ask_for_support:support.checked,updated_at:new Date().toISOString()},{onConflict:'profile_id,mood_date'});if(error)throw error;finish()}catch(e){status.textContent=(zh?'保存失败：':'저장하지 못했습니다: ')+(e.message||String(e));save.disabled=false;skip.disabled=false}};
+  skip.addEventListener('click',onSkip,{once:true});choices.addEventListener('click',onChoose);save.addEventListener('click',onSave);
+  modal.addEventListener('keydown',e=>{if(e.key==='Escape'){finish()}},{once:true});
+ });
+}
+
 const SUPABASE_URL = 'https://twqpipegqnznhmngzmqn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi';
 let supabaseClient = null;
@@ -95,7 +140,7 @@ form.addEventListener('submit', async (e) => {
     });
     if (error) throw error;
     const { data: account, error: accountError } = await supabaseClient
-      .from('app_users').select('role,family_id').eq('user_id', data.user.id).single();
+      .from('app_users').select('role,family_id,profile_id').eq('user_id', data.user.id).single();
     if (accountError || !account) {
       await supabaseClient.auth.signOut();
       throw new Error('계정 권한이 아직 등록되지 않았습니다. 관리자에게 문의하세요. · 账号权限尚未配置。');
@@ -103,6 +148,7 @@ form.addEventListener('submit', async (e) => {
     if (account.role === 'family') {
       const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');
       if (checkinError) console.error('Daily family check-in failed:', checkinError);
+      if (account.profile_id && account.family_id) await promptDailyMood(account.profile_id, account.family_id);
     }
     location.href = 'home.html';
   } catch (err) {
@@ -113,5 +159,16 @@ form.addEventListener('submit', async (e) => {
   }
 });
 </script>
+
+<div class="moodcheckin" id="moodCheckin" hidden role="dialog" aria-modal="true" aria-labelledby="moodCheckinTitle">
+ <div class="moodcheckinbox">
+  <h2 id="moodCheckinTitle">오늘 기분은 어때요? 🌷</h2>
+  <p id="moodCheckinSubtitle">오늘의 마음을 가족과 나눠보세요. 선택은 언제든 바꿀 수 있어요.</p>
+  <div class="moodcheckinchoices" id="moodCheckinChoices"></div>
+  <label class="moodcheckinsupport"><input type="checkbox" id="moodCheckinSupport"> 오늘은 가족이 먼저 말 걸어주면 좋겠어요.</label>
+  <div class="moodcheckinstatus" id="moodCheckinStatus" role="status"></div>
+  <div class="moodcheckinactions"><button type="button" class="moodcheckinskip" id="moodCheckinSkip">건너뛰기</button><button type="button" class="moodcheckinsave" id="moodCheckinSave">저장하고 입장</button></div>
+ </div>
+</div>
 </body>
 </html>
