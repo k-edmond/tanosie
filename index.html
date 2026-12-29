@@ -87,7 +87,7 @@ const LOGIN_MOODS=[
 async function promptDailyMood(profileId,familyId){
  const modal=document.getElementById('moodCheckin'),choices=document.getElementById('moodCheckinChoices'),status=document.getElementById('moodCheckinStatus'),save=document.getElementById('moodCheckinSave'),skip=document.getElementById('moodCheckinSkip'),support=document.getElementById('moodCheckinSupport');
  const zh=window.tanosieI18n?.getLanguage?.()==='zh';
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date());
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai'}).format(new Date());
  let displayName='';
  try{const {data:p}=await supabaseClient.from('family_profiles').select('display_name').eq('id',profileId).maybeSingle();displayName=p?.display_name||''}catch(e){}
  document.getElementById('moodCheckinTitle').textContent=displayName?(zh?displayName+'，今天心情怎么样？🌷':displayName+'님, 오늘 기분은 어때요? 🌷'):(zh?'今天心情怎么样？🌷':'오늘 기분은 어때요? 🌷');
