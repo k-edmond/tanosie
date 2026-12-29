@@ -234,7 +234,7 @@ async function load(){
   sb.from('family_profiles').select('id,family_id,display_name,avatar_path,household_label,tree_type,birthday,birthday_calendar_type,birthday_is_leap_month,birthday_lunar_month,birthday_lunar_day,birthday_year').order('generation_no').order('display_name'),
   sb.rpc('family_home_points_totals'),
   familyQuery,
-  sb.from('family_calendar_events').select('event_date,title,family_name,start_time,all_day,location,recurrence_type,recurrence_start_date').or(`and(event_date.gte.${first},event_date.lte.${last}),recurrence_type.eq.yearly`).order('event_date').order('start_time'),
+  sb.from('family_calendar_events').select('event_date,title,family_name,start_time,all_day,location,notes,recurrence_type,recurrence_start_date').or(`and(event_date.gte.${first},event_date.lte.${last}),recurrence_type.eq.yearly`).order('event_date').order('start_time'),
   messagesQuery,
   accountRole==='family'?sb.from('family_daily_checkins').select('points').eq('profile_id',profileId).eq('checkin_date',today).maybeSingle():Promise.resolve({data:null,error:null}),
   sb.from('family_mbti_results').select('profile_id,result_type,report_version,created_at').gte('report_version',2).order('created_at',{ascending:false}).limit(200)
