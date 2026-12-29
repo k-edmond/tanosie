@@ -91,6 +91,9 @@ async function promptDailyMood(profileId,familyId){
  let displayName='';
  try{const {data:p}=await supabaseClient.from('family_profiles').select('display_name').eq('id',profileId).maybeSingle();displayName=p?.display_name||''}catch(e){}
  document.getElementById('moodCheckinTitle').textContent=displayName?(zh?displayName+'，今天心情怎么样？🌷':displayName+'님, 오늘 기분은 어때요? 🌷'):(zh?'今天心情怎么样？🌷':'오늘 기분은 어때요? 🌷');
+ document.getElementById('moodCheckinSubtitle').textContent=zh?'分享今天的心情吧。你可以随时更改。':'오늘의 마음을 가족과 나눠보세요. 선택은 언제든 바꿀 수 있어요.';
+ document.querySelector('.moodcheckinsupport').lastChild.textContent=zh?' 今天希望家人能主动关心我。':' 오늘은 가족이 먼저 말 걸어주면 좋겠어요.';
+ skip.textContent=zh?'暂时跳过':'건너뛰기';save.textContent=zh?'保存并进入':'저장하고 입장';
  let current=null;
  try{const {data,error}=await supabaseClient.from('family_daily_moods').select('mood_key,ask_for_support').eq('profile_id',profileId).eq('mood_date',today).maybeSingle();if(error)throw error;current=data}catch(e){console.warn('Could not load existing daily mood:',e)}
  let selected=current?.mood_key||'';
