@@ -67,9 +67,9 @@
   function kinshipLabel(viewerId,targetId,people){
     if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
     const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
-    const parents=p=>{const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
+    const parents=p=>{const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id||y.spouse_profile_id===x.id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
     const ancestorDistance=(desc,anc)=>{let cur=desc,depth=0;while(cur?.parent_profile_id&&depth<12){depth++;cur=byId.get(cur.parent_profile_id);if(cur?.id===anc.id)return depth}return 0};
-    const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id);
+    const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id||x.spouse_profile_id===p.id);
     const vg=kinGender(v),tg=kinGender(t);
     const isOlder=(a,b)=>{const x=kinBirthKey(a),y=kinBirthKey(b);return x&&y?x<y:null};
     const siblings=(a,b)=>{const ap=parents(a).map(x=>x.id);return parents(b).some(x=>ap.includes(x.id))};
