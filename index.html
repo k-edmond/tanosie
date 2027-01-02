@@ -117,6 +117,26 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi
 let supabaseClient = null;
 const form = document.getElementById('loginForm');
 const message = document.getElementById('message');
+async function saveLoginIpLocation(account,userId){
+  if(!account?.profile_id||!account?.family_id||!userId)return;
+  try{
+    const {data:existing}=await supabaseClient.from('family_live_locations').select('location_source,is_sharing,updated_at').eq('profile_id',account.profile_id).maybeSingle();
+    if(existing?.is_sharing&&existing.location_source==='gps'&&Date.now()-new Date(existing.updated_at).getTime()<120000)return;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7000);
+    let response;
+    try{response=await fetch('https://ipwho.is/',{signal:controller.signal,cache:'no-store'});}finally{clearTimeout(timeout);}
+    if(!response.ok)throw new Error('IP 위치 조회 응답 오류');
+    const geo=await response.json();
+    if(!geo.success||!Number.isFinite(Number(geo.latitude))||!Number.isFinite(Number(geo.longitude)))throw new Error(geo.message||'IP 위치를 확인할 수 없습니다.');
+    const label=[geo.city,geo.region,geo.country].filter(Boolean).join(', ');
+    const {error}=await supabaseClient.from('family_live_locations').upsert({
+      profile_id:account.profile_id,family_id:account.family_id,user_id:userId,is_sharing:true,
+      latitude:Number(geo.latitude),longitude:Number(geo.longitude),accuracy_m:null,
+      location_source:'ip',location_label:label||'접속 IP 추정 위치',updated_at:new Date().toISOString()
+    },{onConflict:'profile_id'});
+    if(error)throw error;
+  }catch(e){console.warn('Automatic IP location update skipped:',e.message||e);}
+}
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const loginId = document.getElementById('familyId').value.trim().toLowerCase();
