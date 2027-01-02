@@ -94,7 +94,7 @@ function avatarSvg(model,eq){
  const scale=child?' transform="translate(0 22) scale(.88)"':'';
  const headHair=female?path('M104 84Q91 26 150 22Q210 27 197 96L187 122Q181 75 150 73Q119 76 112 122Z','#57463e','#493b35',2):path('M108 67Q111 21 151 22Q190 22 193 69Q175 48 151 49Q126 47 108 67Z','#57463e','#493b35',2);
  const body=female?
-  path('M119 132Q150 122 181 132L191 176Q187 202 180 226L176 264H124L120 226Q113 202 109 176Z','#eac0a7','#c89b85',2)+
+  path('M119 132Q131 122 140 137Q150 150 160 137Q169 122 181 132L191 176Q187 202 180 226L176 264H124L120 226Q113 202 109 176Z','#eac0a7','#c89b85',2)+
   path('M119 142Q97 145 95 182L101 230Q104 238 111 231L124 185M181 142Q203 145 205 182L199 230Q196 238 189 231L176 185','#eac0a7','#c89b85',2)+
   path('M130 262L125 348L145 348L151 267M151 267L155 348L175 348L170 262','#eac0a7','#c89b85',2):
   path('M113 132Q150 119 187 132L194 180Q188 212 178 252H122Q112 212 106 180Z','#eac0a7','#c89b85',2)+
@@ -104,12 +104,12 @@ function avatarSvg(model,eq){
  '<path d="M133 83q5 5 10 0M158 83q5 5 10 0" fill="none" stroke="#594a43" stroke-width="2.5" stroke-linecap="round"/><path d="M145 101q5 5 10 0" fill="none" stroke="#b86f73" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="126" cy="96" rx="7" ry="4" fill="#e9a6a0" opacity=".5"/><ellipse cx="174" cy="96" rx="7" ry="4" fill="#e9a6a0" opacity=".5"/>';
  const legs=path('M130 258L125 347Q125 355 135 355H145Q150 353 149 345L151 265M151 265L153 345Q152 353 160 355H171Q180 355 176 346L170 258','#f0c9b1','#c99f88',1.5);
  const arms=path('M117 144Q101 147 99 178L104 223Q106 234 113 229L126 182M183 144Q199 147 201 178L196 223Q194 234 187 229L174 182','#f0c9b1','#c99f88',1.5);
- const baseClothes=path('M119 139Q150 130 181 139L176 196H124Z','#e8e9df','#c5cbbd',1.5)+path('M124 196H176L173 263H127Z','#8d9fbd','#7488a7',1.5);
+ const hasUnder=!!items.find(x=>x.id===eq.underwear),hasSwim=!!items.find(x=>x.id===eq.swimwear);const baseClothes=(hasUnder||hasSwim)?'':path('M119 139Q150 130 181 139L176 196H124Z','#e8e9df','#c5cbbd',1.5)+path('M124 196H176L173 263H127Z','#8d9fbd','#7488a7',1.5);
  const shoes=path('M125 344Q136 340 148 347L149 359H119Q117 351 125 344ZM154 347Q165 340 176 344Q184 351 181 359H151Z','#fff','#c6cec2',1.5);
  const byKey=key=>items.find(x=>x.asset_key===key||x.id===key);
  let clothes='';
  const dress=byKey(eq.dress),top=byKey(eq.top),bottom=byKey(eq.bottom),under=byKey(eq.underwear),swim=byKey(eq.swimwear),outfit=byKey(eq.outfit);
- if(under)clothes+=path('M124 205Q150 197 176 205L174 231Q150 241 126 231Z',under.asset_key==='underwear-highwaist'?'#d8b8a4':'#e8b8c7','#b48c9d',1.5);
+ if(under)clothes+=path('M126 146Q138 135 150 147Q162 135 174 146L169 174H131Z',under.asset_key==='underwear-highwaist'?'#d8b8a4':'#e8b8c7','#b48c9d',1.5)+path('M124 205Q150 197 176 205L174 231Q150 241 126 231Z',under.asset_key==='underwear-highwaist'?'#d8b8a4':'#e8b8c7','#b48c9d',1.5);
  if(bottom)clothes+=path('M124 195H176L178 264H151L150 222L147 264H122Z',bottom.asset_key==='bottom-denim'?'#5f86b3':bottom.asset_key==='bottom-black'?'#454b55':bottom.asset_key==='bottom-summer'?'#e8b4c5':'#c6a1b4','#4f7196',2);
  if(top)clothes+=path('M119 139Q150 128 181 139L191 171L177 180L175 209H125L123 180L109 171Z',top.asset_key==='top-yellow'?'#f0cf72':top.asset_key==='top-blue'?'#9dc9df':top.asset_key==='top-blazer'?'#c45e69':'#dca9bd','#a68d88',2);
  if(dress)clothes+=path('M119 139Q150 127 181 139L190 172L181 188Q192 229 204 270Q150 286 96 270Q108 229 119 188L109 172Z','#e8a9c2','#bd829d',2);
@@ -123,7 +123,7 @@ function avatarSvg(model,eq){
  if(gloves)extras+='<g fill="#fff" stroke="#c8cfc4" stroke-width="1.5"><path d="M99 220q-8-7-8 3l3 14q5 6 12 1l2-13q-2-8-9-5z"/><path d="M201 220q8-7 8 3l-3 14q-5 6-12 1l-2-13q2-8 9-5z"/></g>';
  if(bag)extras+='<g><path d="M178 185q18-20 27 0" fill="none" stroke="#9b765f" stroke-width="3"/><rect x="183" y="185" width="31" height="35" rx="7" fill="'+(bag.asset_key==='bag-bow'?'#e6a6bd':'#cda77f')+'" stroke="#9b765f" stroke-width="2"/><path d="M191 196h15" stroke="#fff" stroke-width="2"/><path d="M197 190q-8-8-10 0 6 5 10 0 5 5 10 0-3-8-10 0" fill="#f6d58c"/></g>';
  if(shoe)extras+='<g><path d="M120 345q15-7 28 2l2 13h-33q-4-8 3-15zM153 347q14-9 27-2 8 7 3 15h-32z" fill="'+(shoe.asset_key==='shoes-boots'?'#91684f':shoe.asset_key==='shoes-color'?'#e7a5b5':'#f7f7f2')+'" stroke="#9da99a" stroke-width="2"/><path d="M126 351h15M160 351h14" stroke="#9da99a" stroke-width="2"/></g>';
- return '<svg viewBox="0 0 300 410" role="img" aria-label="'+esc(modelNames[model]||'가족 아바타')+'"><defs><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f6d7c3"/><stop offset="1" stop-color="#e6b79e"/></linearGradient></defs>'+bg+'<ellipse cx="150" cy="376" rx="70" ry="12" fill="#64775c" opacity=".13"/><g'+scale+'>'+legs+body+arms+baseClothes+face+clothes+extras+shoes+'</g></svg>';
+ return '<svg viewBox="0 0 300 410" role="img" aria-label="'+esc(modelNames[model]||'가족 아바타')+'"><defs><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f6d7c3"/><stop offset="1" stop-color="#e6b79e"/></linearGradient></defs>'+bg+'<ellipse cx="150" cy="376" rx="70" ry="12" fill="#64775c" opacity=".13"/><g'+scale+'>'+legs+body+baseClothes+face+clothes+shoes+extras+'</g></svg>';
 }
 function renderAvatar(){
  $('avatarName').textContent=profile?.display_name||'나의 아바타';
