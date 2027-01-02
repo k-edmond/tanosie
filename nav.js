@@ -55,6 +55,7 @@
   quickOverlay.addEventListener('click',e=>{if(e.target===quickOverlay)quickOverlay.classList.remove('open')});
   photoZoom.addEventListener('click',()=>photoZoom.classList.remove('open'));
   function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
+  function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
   function quickEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   async function openFamilyQuickMenu(profileId,contextText=''){
     try{
