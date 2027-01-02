@@ -55,7 +55,7 @@
   quickOverlay.addEventListener('click',e=>{if(e.target===quickOverlay)quickOverlay.classList.remove('open')});
   photoZoom.addEventListener('click',()=>photoZoom.classList.remove('open'));
   function quickEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  async function openFamilyQuickMenu(profileId){
+  async function openFamilyQuickMenu(profileId,contextText=''){
     try{
       const client=window.tanosieSb||window.supabase?.createClient?.('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
       if(!client)throw new Error('가족 정보를 불러올 수 없습니다.');
@@ -70,15 +70,18 @@
       let avatar='';if(p.avatar_path){const {data:v}=await client.storage.from('family-board').createSignedUrl(p.avatar_path,3600);avatar=v?.signedUrl||''}
       const visibility=p.profile_visibility||{},self=me?.profile_id===p.id,zh=window.tanosieI18n?.getLanguage()==='zh';
       const relation=visibility.relationship===false?'가족 구성원':(p.relationship||'가족 구성원');
-      const intro=p.profile_intro||'우리 가족의 소중한 구성원이에요.';
+      const intro=p.profile_intro||'우리 가족의 소중한 구성원이에요.';const contextLine=contextText?' · '+quickEsc(contextText):'';
       const card=document.getElementById('tanosieQuickCard');
-      card.innerHTML='<button class="qclose" type="button" aria-label="닫기">×</button><div class="qhead">'+(avatar?'<img class="qavatar" id="tanosieQuickAvatar" src="'+quickEsc(avatar)+'" alt="">':'<div class="qavatar" style="display:grid;place-items:center;font-size:30px">🐰</div>')+'<div><div class="qname">'+quickEsc(p.display_name)+'</div><div class="qsub">'+quickEsc(relation)+'</div></div></div><div class="qintro">'+quickEsc(intro)+'</div><div class="qactions"><a class="primary" href="profile.html?id='+encodeURIComponent(p.id)+'">👤 '+(zh?'查看资料':'정보 보기')+'</a><a href="social.html?to='+encodeURIComponent(p.id)+'#messages" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>💬 '+(zh?'发送消息':'메시지 보내기')+'</a><a href="social.html?gift='+encodeURIComponent(p.id)+'#shop" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🎁 '+(zh?'赠送礼物':'선물하기')+'</a><a href="#" id="tanosieQuickZoom" '+(!avatar?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🔍 '+(zh?'放大照片':'사진 크게 보기')+'</a></div>';
+      card.innerHTML='<button class="qclose" type="button" aria-label="닫기">×</button><div class="qhead">'+(avatar?'<img class="qavatar" id="tanosieQuickAvatar" src="'+quickEsc(avatar)+'" alt="">':'<div class="qavatar" style="display:grid;place-items:center;font-size:30px">🐰</div>')+'<div><div class="qname">'+quickEsc(p.display_name)+'</div><div class="qsub">'+quickEsc(relation)+contextLine+'</div></div></div><div class="qintro">'+quickEsc(intro)+'</div><div class="qactions"><a class="primary" href="profile.html?id='+encodeURIComponent(p.id)+'">👤 '+(zh?'查看资料':'정보 보기')+'</a><a href="social.html?to='+encodeURIComponent(p.id)+'#messages" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>💬 '+(zh?'发送消息':'메시지 보내기')+'</a><a href="social.html?gift='+encodeURIComponent(p.id)+'#shop" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🎁 '+(zh?'赠送礼物':'선물하기')+'</a><a href="#" id="tanosieQuickZoom" '+(!avatar?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🔍 '+(zh?'放大照片':'사진 크게 보기')+'</a></div>';
       card.querySelector('.qclose').onclick=()=>quickOverlay.classList.remove('open');
       const zoom=card.querySelector('#tanosieQuickZoom');if(avatar)zoom.onclick=e=>{e.preventDefault();photoZoom.querySelector('img').src=avatar;photoZoom.classList.add('open')};
       quickOverlay.classList.add('open');
     }catch(e){alert('가족 메뉴를 열지 못했습니다: '+(e.message||e))}
   }
+  window.tanosieOpenFamilyQuickMenu=(profileId,contextText)=>openFamilyQuickMenu(profileId,contextText);
   document.addEventListener('click',e=>{
+    const avatar=e.target.closest('[data-family-profile-id]');
+    if(avatar){const id=avatar.getAttribute('data-family-profile-id');if(id){e.preventDefault();openFamilyQuickMenu(id);return}}
     const link=e.target.closest('a[href*="profile.html?id="]');if(!link)return;
     const url=new URL(link.href,location.href),profileId=url.searchParams.get('id');if(!profileId)return;
     e.preventDefault();openFamilyQuickMenu(profileId);
