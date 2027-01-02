@@ -54,6 +54,7 @@
   const photoZoom=document.createElement('div');photoZoom.id='tanosiePhotoZoom';photoZoom.innerHTML='<img alt="가족 프로필 사진 확대">';document.body.appendChild(photoZoom);
   quickOverlay.addEventListener('click',e=>{if(e.target===quickOverlay)quickOverlay.classList.remove('open')});
   photoZoom.addEventListener('click',()=>photoZoom.classList.remove('open'));
+  function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
   function quickEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   async function openFamilyQuickMenu(profileId,contextText=''){
     try{
@@ -66,13 +67,12 @@
         client.from('app_users').select('profile_id,family_id').eq('user_id',session.user.id).maybeSingle()
       ]);
       if(error)throw error;if(!p)throw new Error('가족 프로필을 찾을 수 없습니다.');
-      if(me?.family_id&&p.family_id!==me.family_id)throw new Error('같은 가족 구성원만 볼 수 있습니다.');
       let avatar='';if(p.avatar_path){const {data:v}=await client.storage.from('family-board').createSignedUrl(p.avatar_path,3600);avatar=v?.signedUrl||''}
       const visibility=p.profile_visibility||{},self=me?.profile_id===p.id,zh=window.tanosieI18n?.getLanguage()==='zh';
       const relation=visibility.relationship===false?'가족 구성원':(p.relationship||'가족 구성원');
       const intro=p.profile_intro||'우리 가족의 소중한 구성원이에요.';const contextLine=contextText?' · '+quickEsc(contextText):'';
       const card=document.getElementById('tanosieQuickCard');
-      card.innerHTML='<button class="qclose" type="button" aria-label="닫기">×</button><div class="qhead">'+(avatar?'<img class="qavatar" id="tanosieQuickAvatar" src="'+quickEsc(avatar)+'" alt="">':'<div class="qavatar" style="display:grid;place-items:center;font-size:30px">🐰</div>')+'<div><div class="qname">'+quickEsc(p.display_name)+'</div><div class="qsub">'+quickEsc(relation)+contextLine+'</div></div></div><div class="qintro">'+quickEsc(intro)+'</div><div class="qactions"><a class="primary" href="profile.html?id='+encodeURIComponent(p.id)+'">👤 '+(zh?'查看资料':'정보 보기')+'</a><a href="social.html?to='+encodeURIComponent(p.id)+'#messages" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>💬 '+(zh?'发送消息':'메시지 보내기')+'</a><a href="fashion.html?gift='+encodeURIComponent(p.id)+'" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🎁 '+(zh?'赠送礼物':'선물하기')+'</a><a href="fashion.html?profile='+encodeURIComponent(p.id)+'">👗 '+(self?(zh?'装扮我的形象':'내 아바타 꾸미기'):(zh?'查看穿搭':'아바타 구경하기'))+'</a><a href="#" id="tanosieQuickZoom" '+(!avatar?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🔍 '+(zh?'放大照片':'사진 크게 보기')+'</a></div>';
+      card.innerHTML='<button class="qclose" type="button" aria-label="닫기">×</button><div class="qhead">'+(avatar?'<img class="qavatar" id="tanosieQuickAvatar" src="'+quickEsc(avatar)+'" alt="">':'<div class="qavatar" style="display:grid;place-items:center;font-size:30px;font-weight:900;color:#54734f">'+quickEsc(quickInitial(p.display_name))+'</div>')+'<div><div class="qname">'+quickEsc(p.display_name)+'</div><div class="qsub">'+quickEsc(relation)+contextLine+'</div></div></div><div class="qintro">'+quickEsc(intro)+'</div><div class="qactions"><a class="primary" href="profile.html?id='+encodeURIComponent(p.id)+'">👤 '+(zh?'查看资料':'정보 보기')+'</a><a href="social.html?to='+encodeURIComponent(p.id)+'#messages" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>💬 '+(zh?'发送消息':'메시지 보내기')+'</a><a href="fashion.html?gift='+encodeURIComponent(p.id)+'" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🎁 '+(zh?'赠送礼物':'선물하기')+'</a><a href="fashion.html?profile='+encodeURIComponent(p.id)+'">👗 '+(self?(zh?'装扮我的形象':'내 아바타 꾸미기'):(zh?'查看穿搭':'아바타 구경하기'))+'</a><a href="#" id="tanosieQuickZoom" '+(!avatar?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🔍 '+(zh?'放大照片':'사진 크게 보기')+'</a></div>';
       card.querySelector('.qclose').onclick=()=>quickOverlay.classList.remove('open');
       const zoom=card.querySelector('#tanosieQuickZoom');if(avatar)zoom.onclick=e=>{e.preventDefault();photoZoom.querySelector('img').src=avatar;photoZoom.classList.add('open')};
       quickOverlay.classList.add('open');
