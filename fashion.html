@@ -109,20 +109,20 @@ function avatarSvg(model,eq){
  const byKey=key=>items.find(x=>x.asset_key===key||x.id===key);
  let clothes='';
  const dress=byKey(eq.dress),top=byKey(eq.top),bottom=byKey(eq.bottom),under=byKey(eq.underwear),swim=byKey(eq.swimwear),outfit=byKey(eq.outfit);
- if(under)clothes+=path('M124 205Q150 197 176 205L174 231Q150 241 126 231Z',under.asset_key==='underwear-basic'?'#e8b8c7':'#d9c0d5','#b48c9d',1.5);
- if(bottom)clothes+=path('M124 195H176L178 264H151L150 222L147 264H122Z',bottom.asset_key==='bottom-denim'?'#5f86b3':'#c6a1b4','#4f7196',2);
- if(top)clothes+=path('M119 139Q150 128 181 139L191 171L177 180L175 209H125L123 180L109 171Z',top.asset_key==='top-yellow'?'#f0cf72':top.asset_key==='top-blue'?'#9dc9df':'#dca9bd','#a68d88',2);
+ if(under)clothes+=path('M124 205Q150 197 176 205L174 231Q150 241 126 231Z',under.asset_key==='underwear-highwaist'?'#d8b8a4':'#e8b8c7','#b48c9d',1.5);
+ if(bottom)clothes+=path('M124 195H176L178 264H151L150 222L147 264H122Z',bottom.asset_key==='bottom-denim'?'#5f86b3':bottom.asset_key==='bottom-black'?'#454b55':bottom.asset_key==='bottom-summer'?'#e8b4c5':'#c6a1b4','#4f7196',2);
+ if(top)clothes+=path('M119 139Q150 128 181 139L191 171L177 180L175 209H125L123 180L109 171Z',top.asset_key==='top-yellow'?'#f0cf72':top.asset_key==='top-blue'?'#9dc9df':top.asset_key==='top-blazer'?'#c45e69':'#dca9bd','#a68d88',2);
  if(dress)clothes+=path('M119 139Q150 127 181 139L190 172L181 188Q192 229 204 270Q150 286 96 270Q108 229 119 188L109 172Z','#e8a9c2','#bd829d',2);
- if(swim)clothes+=path('M125 139Q150 129 175 139L171 177L164 193L179 253Q150 268 121 253L136 193L129 177Z','#6f9db7','#527f9a',2);
+ if(swim){if(swim.asset_key==='swimwear-two-piece'){clothes+=path('M125 145Q150 131 175 145L165 180H135Z','#6f9db7','#527f9a',2)+path('M127 209Q150 218 173 209L177 246Q150 258 123 246Z','#6f9db7','#527f9a',2)}else clothes+=path('M125 139Q150 129 175 139L171 177L164 193L179 253Q150 268 121 253L136 193L129 177Z','#6f9db7','#527f9a',2)}
  if(outfit)clothes+=path('M119 139Q150 128 181 139L191 171L176 182L176 263H124L124 182L109 171Z','#a9b9a0','#7e9980',2);
  const hat=byKey(eq.hat),glasses=byKey(eq.glasses),gloves=byKey(eq.gloves),scarf=byKey(eq.neckwear),bag=byKey(eq.bag),shoe=byKey(eq.shoes);
  let extras='';
- if(hat)extras+=hat.asset_key==='flower-pin'?'<g><circle cx="185" cy="45" r="8" fill="#f0b4c7"/><circle cx="193" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="61" r="8" fill="#f0b4c7"/><circle cx="177" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="53" r="5" fill="#f3d778"/></g>':'<path d="M105 52Q150 6 195 52L190 62H110Z" fill="#b8a0c8" stroke="#88759c" stroke-width="2"/>';
+ if(hat)extras+=hat.asset_key==='flower-pin'?'<g><circle cx="185" cy="45" r="8" fill="#f0b4c7"/><circle cx="193" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="61" r="8" fill="#f0b4c7"/><circle cx="177" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="53" r="5" fill="#f3d778"/></g>':hat.asset_key==='hat-bucket'?'<path d="M111 48Q115 23 150 24Q185 23 189 48L204 57Q150 69 96 57Z" fill="#d6b58e" stroke="#a78a68" stroke-width="2"/>':'<path d="M105 52Q150 6 195 52L190 62H110Z" fill="#b8a0c8" stroke="#88759c" stroke-width="2"/>';
  if(glasses)extras+='<g fill="none" stroke="'+(glasses.asset_key==='glasses-sun'?'#4a5260':'#806d61')+'" stroke-width="4"><circle cx="135" cy="82" r="13" '+(glasses.asset_key==='glasses-sun'?'fill="#59616c"':'')+'/><circle cx="165" cy="82" r="13" '+(glasses.asset_key==='glasses-sun'?'fill="#59616c"':'')+'/><path d="M148 82h4"/></g>';
- if(scarf)extras+=path('M127 128Q150 141 173 128L170 148Q150 157 130 148Z','#d78d9e','#b67584',1.5);
+ if(scarf)extras+=scarf.asset_key==='necklace-pearl'?'<path d="M128 131Q150 164 172 131" fill="none" stroke="#d7c5a0" stroke-width="4" stroke-dasharray="2 5"/>':path('M127 128Q150 141 173 128L170 148Q150 157 130 148Z','#d78d9e','#b67584',1.5);
  if(gloves)extras+='<g fill="#fff" stroke="#c8cfc4" stroke-width="1.5"><path d="M99 220q-8-7-8 3l3 14q5 6 12 1l2-13q-2-8-9-5z"/><path d="M201 220q8-7 8 3l-3 14q-5 6-12 1l-2-13q2-8 9-5z"/></g>';
- if(bag)extras+='<g><path d="M178 185q18-20 27 0" fill="none" stroke="#9b765f" stroke-width="3"/><rect x="183" y="185" width="31" height="35" rx="7" fill="#cda77f" stroke="#9b765f" stroke-width="2"/><path d="M191 196h15" stroke="#fff" stroke-width="2"/></g>';
- if(shoe)extras+='<g><path d="M120 345q15-7 28 2l2 13h-33q-4-8 3-15zM153 347q14-9 27-2 8 7 3 15h-32z" fill="#f7f7f2" stroke="#9da99a" stroke-width="2"/><path d="M126 351h15M160 351h14" stroke="#9da99a" stroke-width="2"/></g>';
+ if(bag)extras+='<g><path d="M178 185q18-20 27 0" fill="none" stroke="#9b765f" stroke-width="3"/><rect x="183" y="185" width="31" height="35" rx="7" fill="'+(bag.asset_key==='bag-bow'?'#e6a6bd':'#cda77f')+'" stroke="#9b765f" stroke-width="2"/><path d="M191 196h15" stroke="#fff" stroke-width="2"/><path d="M197 190q-8-8-10 0 6 5 10 0 5 5 10 0-3-8-10 0" fill="#f6d58c"/></g>';
+ if(shoe)extras+='<g><path d="M120 345q15-7 28 2l2 13h-33q-4-8 3-15zM153 347q14-9 27-2 8 7 3 15h-32z" fill="'+(shoe.asset_key==='shoes-boots'?'#91684f':shoe.asset_key==='shoes-color'?'#e7a5b5':'#f7f7f2')+'" stroke="#9da99a" stroke-width="2"/><path d="M126 351h15M160 351h14" stroke="#9da99a" stroke-width="2"/></g>';
  return '<svg viewBox="0 0 300 410" role="img" aria-label="'+esc(modelNames[model]||'가족 아바타')+'"><defs><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f6d7c3"/><stop offset="1" stop-color="#e6b79e"/></linearGradient></defs>'+bg+'<ellipse cx="150" cy="376" rx="70" ry="12" fill="#64775c" opacity=".13"/><g'+scale+'>'+legs+body+arms+baseClothes+face+clothes+extras+shoes+'</g></svg>';
 }
 function renderAvatar(){
@@ -142,7 +142,7 @@ async function loadData(){
  const params=new URLSearchParams(location.search),giftId=params.get('gift'),viewId=params.get('profile')||account.profile_id;
  const {data:p,error:pErr}=await sb.from('family_profiles').select('id,family_id,display_name,avatar_model,equipped_items').eq('id',viewId).maybeSingle();if(pErr)throw pErr;if(!p||p.family_id!==account.family_id)throw new Error('같은 가족의 아바타만 볼 수 있습니다.');
  profile=p;readOnly=profile.id!==account.profile_id;
- if(giftId){const {data:t,error:e}=await sb.from('family_profiles').select('id,display_name,family_id').eq('id',giftId).maybeSingle();if(e)throw e;if(!t||t.family_id!==account.family_id||t.id===account.profile_id)throw new Error('선물 받을 가족을 확인할 수 없습니다.');giftTarget=t;readOnly=true;$('giftNotice').hidden=false;$('giftNotice').textContent=t.display_name+'님에게 보낼 아이템을 선택하세요. 아이템은 1P입니다.';}
+ if(giftId){const {data:t,error:e}=await sb.from('family_profiles').select('id,display_name,family_id,avatar_model').eq('id',giftId).maybeSingle();if(e)throw e;if(!t||t.family_id!==account.family_id||t.id===account.profile_id)throw new Error('선물 받을 가족을 확인할 수 없습니다.');giftTarget=t;readOnly=true;$('giftNotice').hidden=false;$('giftNotice').textContent=t.display_name+'님에게 보낼 아이템을 선택하세요. 아이템은 1P입니다.';}
  else if(readOnly){$('giftNotice').hidden=false;$('giftNotice').textContent='가족 아바타를 구경하고 착용 아이템을 확인하는 화면입니다.';}
  const [it,iv,led]=await Promise.all([
   sb.from('family_shop_items').select('*').eq('is_active',true).order('sort_order'),
@@ -157,7 +157,9 @@ async function loadData(){
  renderAvatar();renderItems();
 }
 function renderItems(){
- const visible=items.filter(x=>category==='all'||x.category===category);
+ const childModel=['child_male','child_female'].includes(profile?.avatar_model)||['child_male','child_female'].includes(giftTarget?.avatar_model);
+ document.querySelectorAll('[data-category="underwear"],[data-category="swimwear"]').forEach(b=>b.hidden=childModel);
+ const visible=items.filter(x=>(category==='all'||x.category===category)&&(!childModel||!['underwear','swimwear'].includes(x.category)));
  $('itemGrid').innerHTML=visible.map(x=>{
   const has=giftTarget?(giftTarget.owned||[]).includes(x.id):inventory.includes(x.id);
   const wearing=Object.values(equipped).includes(x.id);
