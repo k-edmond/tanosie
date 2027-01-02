@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TANOSIE · 패션룸</title>
+<style>
+:root{--ink:#405747;--muted:#899587;--line:#e5ebdf;--green:#648968;--pink:#f1dce4}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(135deg,#fff8ef,#edf4e9);font-family:Inter,"Noto Sans KR","Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:1120px;margin:auto}.hero,.card{background:#fffefa;border:1px solid var(--line);border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 10px 28px #506a4510}
+.hero h1{margin:0 0 7px;font-size:25px}.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(360px,1.1fr);gap:16px;align-items:start}
+.preview{position:sticky;top:12px;background:#f7f5ef;border-radius:22px;padding:15px;overflow:hidden}
+.previewHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.modelBtns,.categoryBtns{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;cursor:pointer}.chip{border:1px solid #e2e9dd;background:#fff;border-radius:999px;padding:8px 11px;color:#5c715e;font-size:12px;font-weight:800}
+.chip.active{background:#e5f0df;border-color:#cbdcc3;color:#416c49}
+.stage{border-radius:20px;min-height:390px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#f7eaf0,#e9f0e4)}
+.stage svg{width:min(100%,340px);height:auto;max-height:450px;filter:drop-shadow(0 12px 10px #58664b20)}
+.pointPill{padding:8px 12px;border-radius:999px;background:#edf4e7;color:#47704d;font-weight:900;font-size:13px}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 0 12px}
+.itemGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.itemCard{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;min-width:0}
+.itemIcon{width:54px;height:54px;border-radius:14px;background:#f6f5ee;display:grid;place-items:center;font-size:30px;flex:none}
+.itemInfo{min-width:0;flex:1}.itemInfo b{display:block;font-size:13px;margin-bottom:4px}.itemPrice{font-size:12px;color:#a47a3b;font-weight:900}
+.itemCard button{border:0;border-radius:10px;background:#648968;color:white;font-size:11px;font-weight:850;padding:8px 9px;margin-top:7px}
+.itemCard button.secondary{background:#edf2e9;color:#4f6b50}.itemCard button:disabled{opacity:.6}
+.note{padding:11px 13px;border-radius:13px;background:#f8f7f0;color:#7e8979;font-size:12px;line-height:1.6;margin:10px 0}
+.ownedList{display:flex;gap:7px;flex-wrap:wrap}.ownedTag{border:1px solid #e5ebdf;border-radius:999px;background:#fff;padding:7px 10px;font-size:12px}
+@media(max-width:760px){body{padding:10px}.layout{grid-template-columns:1fr}.preview{position:relative;top:auto}.stage{min-height:340px}.hero,.card{padding:15px}.itemGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+ <h1>👗 우리 가족 패션룸</h1>
+ <div class="muted">나만의 아바타를 고르고 옷과 액세서리를 직접 입혀보세요. 모든 아이템은 1포인트입니다.</div>
+</section>
+<div class="layout">
+ <section class="card preview">
+  <div class="previewHead"><div><b id="avatarName">나의 아바타</b><div class="muted" id="avatarModeLabel">모델을 선택해 주세요.</div></div><div class="pointPill" id="balance">포인트 확인 중</div></div>
+  <div class="modelBtns" id="modelButtons">
+   <button class="chip" data-model="adult_male">남성 모델</button>
+   <button class="chip" data-model="adult_female">여성 모델</button>
+   <button class="chip" data-model="child_male">남자 어린이</button>
+   <button class="chip" data-model="child_female">여자 어린이</button>
+   <button class="chip" data-model="neutral">기본 모델</button>
+  </div>
+  <div class="stage" id="avatarStage"><div class="muted">아바타를 불러오는 중…</div></div>
+  <div class="note" id="stageNote">옷을 선택하면 모델에 바로 적용됩니다. 의상은 슬롯별로 겹치지 않게 착용됩니다.</div>
+  <div class="sectionTitle"><b>현재 착용 아이템</b><button class="chip" id="removeAll" type="button">모두 벗기</button></div>
+  <div class="ownedList" id="equippedList"></div>
+ </section>
+ <section class="card">
+  <div class="sectionTitle"><div><b id="catalogTitle">패션 아이템</b><div class="muted" id="catalogSub">원하는 아이템을 골라보세요.</div></div></div>
+  <div class="categoryBtns" id="categoryButtons">
+   <button class="chip active" data-category="all">전체</button>
+   <button class="chip" data-category="dress">원피스</button>
+   <button class="chip" data-category="top">상의</button>
+   <button class="chip" data-category="bottom">하의</button>
+   <button class="chip" data-category="underwear">속옷</button>
+   <button class="chip" data-category="swimwear">수영복</button>
+   <button class="chip" data-category="hat">모자·헤어</button>
+   <button class="chip" data-category="gloves">장갑</button>
+   <button class="chip" data-category="glasses">안경</button>
+   <button class="chip" data-category="shoes">신발</button>
+   <button class="chip" data-category="bag">가방</button>
+   <button class="chip" data-category="neckwear">목도리</button>
+   <button class="chip" data-category="background">배경</button>
+   <button class="chip" data-category="outfit">세트</button>
+  </div>
+  <div id="giftNotice" class="note" hidden></div>
+  <div class="itemGrid" id="itemGrid"><div class="muted">아이템을 불러오는 중…</div></div>
+  <div class="sectionTitle" style="margin-top:22px"><b id="inventoryTitle">내 옷장</b><span class="muted" id="inventoryCount"></span></div>
+  <div class="itemGrid" id="inventoryGrid"></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="i18n.js?v=20261228fix2"></script>
+<script src="nav.js?v=20270102familymenu6"></script>
+<script>
+const sb=window.supabase.createClient('https://twqpipegqnznhmngzmqn.supabase.co','sb_publishable_nvXeCsaRvQqmNy_IcgJ4vw_6vsZuLyi');
+window.tanosieSb=sb;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const categoryNames={dress:'원피스',top:'상의',bottom:'하의',underwear:'속옷',swimwear:'수영복',hat:'모자·헤어',gloves:'장갑',glasses:'안경',shoes:'신발',bag:'가방',neckwear:'목도리',background:'배경',outfit:'세트',accessory:'액세서리'};
+const modelNames={neutral:'기본 모델',adult_male:'성인 남성',adult_female:'성인 여성',child_male:'남자 어린이',child_female:'여자 어린이'};
+let user=null,account=null,profile=null,items=[],inventory=[],equipped={},balance=0,category='all',giftTarget=null,readOnly=false;
+function path(d,fill,stroke='#8d9b88',width=1.5){return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+function avatarSvg(model,eq){
+ const child=model==='child_male'||model==='child_female',female=model==='adult_female'||model==='child_female';
+ const bgItem=items.find(x=>x.id===eq.background);
+ const bg=bgItem?.asset_key==='background-stars'?'<g fill="#fff" opacity=".8"><path d="M45 80l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M255 110l3 7 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="58" cy="235" r="3"/><circle cx="248" cy="265" r="3"/></g>':bgItem?.asset_key==='background-garden'?'<g opacity=".6"><path d="M0 360Q80 330 150 360T300 360V430H0Z" fill="#d7e9c9"/><g fill="#eeb8c8"><circle cx="35" cy="330" r="8"/><circle cx="44" cy="322" r="8"/><circle cx="53" cy="330" r="8"/></g></g>':'';
+ const scale=child?' transform="translate(0 22) scale(.88)"':'';
+ const headHair=female?path('M104 84Q91 26 150 22Q210 27 197 96L187 122Q181 75 150 73Q119 76 112 122Z','#57463e','#493b35',2):path('M108 67Q111 21 151 22Q190 22 193 69Q175 48 151 49Q126 47 108 67Z','#57463e','#493b35',2);
+ const body=female?
+  path('M119 132Q150 122 181 132L191 176Q187 202 180 226L176 264H124L120 226Q113 202 109 176Z','#eac0a7','#c89b85',2)+
+  path('M119 142Q97 145 95 182L101 230Q104 238 111 231L124 185M181 142Q203 145 205 182L199 230Q196 238 189 231L176 185','#eac0a7','#c89b85',2)+
+  path('M130 262L125 348L145 348L151 267M151 267L155 348L175 348L170 262','#eac0a7','#c89b85',2):
+  path('M113 132Q150 119 187 132L194 180Q188 212 178 252H122Q112 212 106 180Z','#eac0a7','#c89b85',2)+
+  path('M113 143Q91 145 89 183L98 230Q101 238 108 231L122 183M187 143Q209 145 211 183L202 230Q199 238 192 231L178 183','#eac0a7','#c89b85',2)+
+  path('M128 250L124 348H147L151 254M151 254L155 348H178L173 250','#eac0a7','#c89b85',2);
+ const face='<ellipse cx="150" cy="78" rx="'+(child?37:39)+'" ry="'+(child?43:47)+'" fill="#f0c9b1" stroke="#c99f88" stroke-width="2"/>'+headHair+
+ '<path d="M133 83q5 5 10 0M158 83q5 5 10 0" fill="none" stroke="#594a43" stroke-width="2.5" stroke-linecap="round"/><path d="M145 101q5 5 10 0" fill="none" stroke="#b86f73" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="126" cy="96" rx="7" ry="4" fill="#e9a6a0" opacity=".5"/><ellipse cx="174" cy="96" rx="7" ry="4" fill="#e9a6a0" opacity=".5"/>';
+ const legs=path('M130 258L125 347Q125 355 135 355H145Q150 353 149 345L151 265M151 265L153 345Q152 353 160 355H171Q180 355 176 346L170 258','#f0c9b1','#c99f88',1.5);
+ const arms=path('M117 144Q101 147 99 178L104 223Q106 234 113 229L126 182M183 144Q199 147 201 178L196 223Q194 234 187 229L174 182','#f0c9b1','#c99f88',1.5);
+ const baseClothes=path('M119 139Q150 130 181 139L176 196H124Z','#e8e9df','#c5cbbd',1.5)+path('M124 196H176L173 263H127Z','#8d9fbd','#7488a7',1.5);
+ const shoes=path('M125 344Q136 340 148 347L149 359H119Q117 351 125 344ZM154 347Q165 340 176 344Q184 351 181 359H151Z','#fff','#c6cec2',1.5);
+ const byKey=key=>items.find(x=>x.asset_key===key||x.id===key);
+ let clothes='';
+ const dress=byKey(eq.dress),top=byKey(eq.top),bottom=byKey(eq.bottom),under=byKey(eq.underwear),swim=byKey(eq.swimwear),outfit=byKey(eq.outfit);
+ if(under)clothes+=path('M124 205Q150 197 176 205L174 231Q150 241 126 231Z',under.asset_key==='underwear-basic'?'#e8b8c7':'#d9c0d5','#b48c9d',1.5);
+ if(bottom)clothes+=path('M124 195H176L178 264H151L150 222L147 264H122Z',bottom.asset_key==='bottom-denim'?'#5f86b3':'#c6a1b4','#4f7196',2);
+ if(top)clothes+=path('M119 139Q150 128 181 139L191 171L177 180L175 209H125L123 180L109 171Z',top.asset_key==='top-yellow'?'#f0cf72':top.asset_key==='top-blue'?'#9dc9df':'#dca9bd','#a68d88',2);
+ if(dress)clothes+=path('M119 139Q150 127 181 139L190 172L181 188Q192 229 204 270Q150 286 96 270Q108 229 119 188L109 172Z','#e8a9c2','#bd829d',2);
+ if(swim)clothes+=path('M125 139Q150 129 175 139L171 177L164 193L179 253Q150 268 121 253L136 193L129 177Z','#6f9db7','#527f9a',2);
+ if(outfit)clothes+=path('M119 139Q150 128 181 139L191 171L176 182L176 263H124L124 182L109 171Z','#a9b9a0','#7e9980',2);
+ const hat=byKey(eq.hat),glasses=byKey(eq.glasses),gloves=byKey(eq.gloves),scarf=byKey(eq.neckwear),bag=byKey(eq.bag),shoe=byKey(eq.shoes);
+ let extras='';
+ if(hat)extras+=hat.asset_key==='flower-pin'?'<g><circle cx="185" cy="45" r="8" fill="#f0b4c7"/><circle cx="193" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="61" r="8" fill="#f0b4c7"/><circle cx="177" cy="53" r="8" fill="#f0b4c7"/><circle cx="185" cy="53" r="5" fill="#f3d778"/></g>':'<path d="M105 52Q150 6 195 52L190 62H110Z" fill="#b8a0c8" stroke="#88759c" stroke-width="2"/>';
+ if(glasses)extras+='<g fill="none" stroke="'+(glasses.asset_key==='glasses-sun'?'#4a5260':'#806d61')+'" stroke-width="4"><circle cx="135" cy="82" r="13" '+(glasses.asset_key==='glasses-sun'?'fill="#59616c"':'')+'/><circle cx="165" cy="82" r="13" '+(glasses.asset_key==='glasses-sun'?'fill="#59616c"':'')+'/><path d="M148 82h4"/></g>';
+ if(scarf)extras+=path('M127 128Q150 141 173 128L170 148Q150 157 130 148Z','#d78d9e','#b67584',1.5);
+ if(gloves)extras+='<g fill="#fff" stroke="#c8cfc4" stroke-width="1.5"><path d="M99 220q-8-7-8 3l3 14q5 6 12 1l2-13q-2-8-9-5z"/><path d="M201 220q8-7 8 3l-3 14q-5 6-12 1l-2-13q2-8 9-5z"/></g>';
+ if(bag)extras+='<g><path d="M178 185q18-20 27 0" fill="none" stroke="#9b765f" stroke-width="3"/><rect x="183" y="185" width="31" height="35" rx="7" fill="#cda77f" stroke="#9b765f" stroke-width="2"/><path d="M191 196h15" stroke="#fff" stroke-width="2"/></g>';
+ if(shoe)extras+='<g><path d="M120 345q15-7 28 2l2 13h-33q-4-8 3-15zM153 347q14-9 27-2 8 7 3 15h-32z" fill="#f7f7f2" stroke="#9da99a" stroke-width="2"/><path d="M126 351h15M160 351h14" stroke="#9da99a" stroke-width="2"/></g>';
+ return '<svg viewBox="0 0 300 410" role="img" aria-label="'+esc(modelNames[model]||'가족 아바타')+'"><defs><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f6d7c3"/><stop offset="1" stop-color="#e6b79e"/></linearGradient></defs>'+bg+'<ellipse cx="150" cy="376" rx="70" ry="12" fill="#64775c" opacity=".13"/><g'+scale+'>'+legs+body+arms+baseClothes+face+clothes+extras+shoes+'</g></svg>';
+}
+function renderAvatar(){
+ $('avatarName').textContent=profile?.display_name||'나의 아바타';
+ $('avatarModeLabel').textContent=modelNames[profile?.avatar_model||'neutral']+' · '+(readOnly?'가족 아바타 보기':'내 아바타 꾸미기');
+ $('avatarStage').innerHTML=avatarSvg(profile?.avatar_model||'neutral',equipped);
+ document.querySelectorAll('[data-model]').forEach(b=>{b.classList.toggle('active',b.dataset.model===(profile?.avatar_model||'neutral'));b.disabled=readOnly});
+ $('modelButtons').hidden=readOnly;
+ const eqItems=Object.entries(equipped).map(([cat,id])=>items.find(x=>x.id===id)).filter(Boolean);
+ $('equippedList').innerHTML=eqItems.length?eqItems.map(x=>'<span class="ownedTag">'+esc(x.emoji)+' '+esc(x.name_ko)+'</span>').join(''):'<span class="muted">아직 착용한 아이템이 없어요.</span>';
+ $('removeAll').hidden=readOnly;
+}
+async function loadData(){
+ const {data:auth,error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;user=auth.session?.user;if(!user){location.href='index.html';return}
+ const {data:me,error:meErr}=await sb.from('app_users').select('user_id,profile_id,family_id,role').eq('user_id',user.id).maybeSingle();if(meErr)throw meErr;account=me;
+ if(!account?.profile_id){throw new Error('로그인 계정의 가족 프로필을 찾을 수 없습니다.')}
+ const params=new URLSearchParams(location.search),giftId=params.get('gift'),viewId=params.get('profile')||account.profile_id;
+ const {data:p,error:pErr}=await sb.from('family_profiles').select('id,family_id,display_name,avatar_model,equipped_items').eq('id',viewId).maybeSingle();if(pErr)throw pErr;if(!p||p.family_id!==account.family_id)throw new Error('같은 가족의 아바타만 볼 수 있습니다.');
+ profile=p;readOnly=profile.id!==account.profile_id;
+ if(giftId){const {data:t,error:e}=await sb.from('family_profiles').select('id,display_name,family_id').eq('id',giftId).maybeSingle();if(e)throw e;if(!t||t.family_id!==account.family_id||t.id===account.profile_id)throw new Error('선물 받을 가족을 확인할 수 없습니다.');giftTarget=t;readOnly=true;$('giftNotice').hidden=false;$('giftNotice').textContent=t.display_name+'님에게 보낼 아이템을 선택하세요. 아이템은 1P입니다.';}
+ else if(readOnly){$('giftNotice').hidden=false;$('giftNotice').textContent='가족 아바타를 구경하고 착용 아이템을 확인하는 화면입니다.';}
+ const [it,iv,led]=await Promise.all([
+  sb.from('family_shop_items').select('*').eq('is_active',true).order('sort_order'),
+  sb.from('family_shop_inventory').select('item_id').eq('profile_id',account.profile_id),
+  sb.from('points_ledger').select('points').eq('profile_id',account.profile_id)
+ ]);
+ for(const x of [it,iv,led])if(x.error)throw x.error;
+ items=it.data||[];inventory=(iv.data||[]).map(x=>x.item_id);balance=(led.data||[]).reduce((a,x)=>a+Number(x.points||0),0);
+ $('balance').textContent=readOnly?'가족 아바타':balance.toLocaleString()+' P';
+ equipped=profile.equipped_items||{};
+ if(giftTarget){const {data:received,error}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',giftTarget.id);if(error)throw error;giftTarget.owned=(received||[]).map(x=>x.item_id);}
+ renderAvatar();renderItems();
+}
+function renderItems(){
+ const visible=items.filter(x=>category==='all'||x.category===category);
+ $('itemGrid').innerHTML=visible.map(x=>{
+  const has=giftTarget?(giftTarget.owned||[]).includes(x.id):inventory.includes(x.id);
+  const wearing=Object.values(equipped).includes(x.id);
+  let action='';
+  if(giftTarget)action='<button data-gift="'+esc(x.id)+'" '+(has?'disabled':'')+'>'+(has?'이미 보유':'1P 선물하기')+'</button>';
+  else if(readOnly)action='<button class="secondary" disabled>'+(wearing?'착용 중':has?'보유 아이템':'상점 아이템')+'</button>';
+  else if(has)action='<button class="'+(wearing?'secondary':'')+'" data-equip="'+esc(x.id)+'">'+(wearing?'착용 중':'착용하기')+'</button>';
+  else action='<button data-buy="'+esc(x.id)+'">1P 구매</button>';
+  return '<article class="itemCard"><div class="itemIcon">'+esc(x.emoji)+'</div><div class="itemInfo"><b>'+esc(x.name_ko)+'</b><div class="itemPrice">1 P · '+esc(categoryNames[x.category]||'패션')+'</div>'+action+'</div></article>';
+ }).join('')||'<div class="muted">이 분류의 아이템은 준비 중이에요.</div>';
+ const ownItems=items.filter(x=>inventory.includes(x.id));
+ $('inventoryCount').textContent=ownItems.length+'개';
+ $('inventoryGrid').innerHTML=ownItems.map(x=>'<article class="itemCard"><div class="itemIcon">'+esc(x.emoji)+'</div><div class="itemInfo"><b>'+esc(x.name_ko)+'</b><div class="muted">'+(Object.values(equipped).includes(x.id)?'착용 중':'내 옷장')+'</div>'+(readOnly?'':'<button class="secondary" data-equip="'+esc(x.id)+'">착용하기</button>')+'</div></article>').join('')||'<div class="muted">아직 아이템이 없어요. 상점에서 1P로 모아보세요.</div>';
+}
+async function refreshAfterChange(){
+ const {data:p,error}=await sb.from('family_profiles').select('avatar_model,equipped_items').eq('id',account.profile_id).single();if(error)throw error;profile={...profile,...p};equipped=p.equipped_items||{};
+ const {data:iv,error:ie}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',account.profile_id);if(ie)throw ie;inventory=(iv||[]).map(x=>x.item_id);
+ const {data:led,error:le}=await sb.from('points_ledger').select('points').eq('profile_id',account.profile_id);if(le)throw le;balance=(led||[]).reduce((a,x)=>a+Number(x.points||0),0);$('balance').textContent=balance.toLocaleString()+' P';
+ renderAvatar();renderItems();
+}
+document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));renderItems()});
+document.querySelectorAll('[data-model]').forEach(b=>b.onclick=async()=>{if(readOnly)return;b.disabled=true;try{const {error}=await sb.rpc('set_my_avatar_model',{p_model:b.dataset.model});if(error)throw error;profile.avatar_model=b.dataset.model;renderAvatar()}catch(e){alert('모델 변경 실패: '+e.message)}finally{b.disabled=false}});
+$('itemGrid').addEventListener('click',handleItemAction);$('inventoryGrid').addEventListener('click',handleItemAction);
+async function handleItemAction(e){
+ const b=e.target.closest('button');if(!b)return;b.disabled=true;
+ try{
+  if(b.dataset.buy){const {error}=await sb.rpc('family_shop_purchase',{p_item_id:b.dataset.buy});if(error)throw error;const {error:wearError}=await sb.rpc('family_shop_equip',{p_item_id:b.dataset.buy});if(wearError)throw wearError;await refreshAfterChange();return}
+  if(b.dataset.equip){const {error}=await sb.rpc('family_shop_equip',{p_item_id:b.dataset.equip});if(error)throw error;await refreshAfterChange();return}
+  if(b.dataset.gift){const {error}=await sb.rpc('family_shop_gift',{p_item_id:b.dataset.gift,p_recipient_profile_id:giftTarget.id});if(error)throw error;alert(giftTarget.display_name+'님에게 선물을 보냈어요 🎁');const {data:received,error:re}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',giftTarget.id);if(re)throw re;giftTarget.owned=(received||[]).map(x=>x.item_id);renderItems();return}
+ }catch(err){alert('처리하지 못했어요: '+(err.message||err));b.disabled=false}
+}
+$('removeAll').onclick=async()=>{if(!confirm('착용 중인 모든 아이템을 벗을까요?'))return;for(const key of Object.keys(equipped)){const {error}=await sb.rpc('family_shop_unequip',{p_category:key});if(error){alert('아이템 해제 실패: '+error.message);return}}await refreshAfterChange()};
+loadData().catch(e=>{console.error(e);$('avatarStage').innerHTML='<div class="muted">패션룸을 불러오지 못했습니다: '+esc(e.message||e)+'</div>'});
+</script>
+</body></html>
