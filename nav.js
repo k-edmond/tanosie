@@ -90,7 +90,7 @@
     // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
     if(vp&&siblings(vp,t))return kinGender(vp)==='female'?sex(tg,'외삼촌','이모','외가 친족'):sex(tg,'삼촌','고모','친가 친족');
     const targetParent=t.parent_profile_id?byId.get(t.parent_profile_id):null;if(targetParent&&siblings(v,targetParent))return '조카';
-    if(vp&&tp&&siblings(vp,tp)){const older=isOlder(t,v),base=kinGender(vp)==='female'?'외사촌':'친사촌';if(older===true)return base+(vg==='male'?(tg==='male'?' 형':' 누나'):(tg==='male'?' 오빠':' 언니'));if(older===false)return base+' 동생';return base}
+    if(vp&&tp&&siblings(vp,tp)){const older=isOlder(t,v),vgp=kinGender(vp),tgp=kinGender(tp),base=vgp==='female'?(tgp==='male'?'외사촌':'이종사촌'):(tgp==='female'?'고종사촌':'친사촌');if(older===true)return base+(vg==='male'?(tg==='male'?' 형':' 누나'):(tg==='male'?' 오빠':' 언니'));if(older===false)return base+' 동생';return base}
     // In-law relationships are derived by traversing the spouse edge.
     const vs=spouses(v)[0],ts=spouses(t)[0];
     if(vs&&parentOf(t,vs))return vg==='male'?(tg==='female'?'장모님':'장인어른'):(tg==='female'?'시어머니':'시아버지');
@@ -111,7 +111,7 @@
   }
   window.tanosieKinshipLabel=(viewerId,targetId,people)=>{
     const ko=kinshipLabel(viewerId,targetId,people);if(window.tanosieI18n?.getLanguage?.()!=='zh')return ko;
-    const z={'나':'我','가족':'家人','아내':'妻子','남편':'丈夫','아버지':'父亲','어머니':'母亲','아들':'儿子','딸':'女儿','자녀':'子女','형':'哥哥','누나':'姐姐','오빠':'哥哥','언니':'姐姐','남동생':'弟弟','여동생':'妹妹','형제자매':'兄弟姐妹','할아버지':'祖父','할머니':'祖母','조부모':'祖父母','손자':'孙子','손녀':'孙女','손주':'孙辈','삼촌':'叔叔','외삼촌':'舅舅','고모':'姑姑','이모':'姨妈','조카':'侄子/侄女','사촌':'表/堂兄弟姐妹','매형':'姐夫','형수':'嫂子','올케':'弟媳','제부':'妹夫','처남':'妻弟','처제':'妻妹','시누이':'大姑子/小姑子','손위 시누이':'大姑姐','손아래 시누이':'小姑子','시숙':'大伯子/小叔子','아주버님':'大伯哥','도련님':'小叔子','시매부':'姑姐夫','시조카':'配偶的侄子/侄女','처조카':'妻侄/妻甥','외숙모':'舅妈','장모님':'岳母','장인어른':'岳父','고종사촌':'姑表兄弟姐妹','외사촌':'舅表兄弟姐妹','친사촌':'堂兄弟姐妹','처남댁':'弟媳','며느리':'儿媳','사위':'女婿','시어머니':'婆婆','시아버지':'公公','조카며느리':'侄媳','조카사위':'侄女婿'};
+    const z={'나':'我','가족':'家人','아내':'妻子','남편':'丈夫','아버지':'父亲','어머니':'母亲','아들':'儿子','딸':'女儿','자녀':'子女','형':'哥哥','누나':'姐姐','오빠':'哥哥','언니':'姐姐','남동생':'弟弟','여동생':'妹妹','형제자매':'兄弟姐妹','할아버지':'祖父','할머니':'祖母','조부모':'祖父母','손자':'孙子','손녀':'孙女','손주':'孙辈','삼촌':'叔叔','외삼촌':'舅舅','고모':'姑姑','이모':'姨妈','조카':'侄子/侄女','사촌':'表/堂兄弟姐妹','매형':'姐夫','형수':'嫂子','올케':'弟媳','제부':'妹夫','처남':'妻弟','처제':'妻妹','시누이':'大姑子/小姑子','손위 시누이':'大姑姐','손아래 시누이':'小姑子','시숙':'大伯子/小叔子','아주버님':'大伯哥','도련님':'小叔子','시매부':'姑姐夫','시조카':'配偶的侄子/侄女','처조카':'妻侄/妻甥','외숙모':'舅妈','장모님':'岳母','장인어른':'岳父','고종사촌':'姑表兄弟姐妹','외사촌':'舅表兄弟姐妹','이종사촌':'姨表兄弟姐妹','친사촌':'堂兄弟姐妹','처남댁':'弟媳','며느리':'儿媳','사위':'女婿','시어머니':'婆婆','시아버지':'公公','조카며느리':'侄媳','조카사위':'侄女婿'};
     return z[ko]||ko;
   };
   function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
