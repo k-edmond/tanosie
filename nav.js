@@ -54,6 +54,52 @@
   const photoZoom=document.createElement('div');photoZoom.id='tanosiePhotoZoom';photoZoom.innerHTML='<img alt="가족 프로필 사진 확대">';document.body.appendChild(photoZoom);
   quickOverlay.addEventListener('click',e=>{if(e.target===quickOverlay)quickOverlay.classList.remove('open')});
   photoZoom.addEventListener('click',()=>photoZoom.classList.remove('open'));
+
+  // Relationship labels are calculated from the live family tree, never stored as per-person text.
+  function kinBirthKey(p){
+    if(p.birthday_calendar_type==='lunar'&&p.birthday_year&&p.birthday_lunar_month&&p.birthday_lunar_day&&window.Lunar){
+      try{const s=window.Lunar.fromYmd(Number(p.birthday_year),p.birthday_is_leap_month?-Number(p.birthday_lunar_month):Number(p.birthday_lunar_month),Number(p.birthday_lunar_day)).getSolar();return s.getYear()*10000+s.getMonth()*100+s.getDay()}catch(e){}
+    }
+    if(p.birthday){const d=String(p.birthday).slice(0,10).replace(/-/g,'');return Number(d)||null}
+    return null;
+  }
+  function kinGender(p){return p?.gender||((/아들|손자|외손자|사위|남편/.test(p?.relationship||''))?'male':(/딸|손녀|외손녀|며느리|아내/.test(p?.relationship||''))?'female':null)}
+  function kinshipLabel(viewerId,targetId,people){
+    if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
+    const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
+    const parents=p=>people.filter(x=>x.id===p.parent_profile_id);
+    const children=id=>people.filter(x=>x.parent_profile_id===id);
+    const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id);
+    const vg=kinGender(v),tg=kinGender(t);
+    const isOlder=(a,b)=>{const x=kinBirthKey(a),y=kinBirthKey(b);return x&&y?x<y:null};
+    const siblings=(a,b)=>{const ap=parents(a).map(x=>x.id);return parents(b).some(x=>ap.includes(x.id))};
+    const parentOf=(a,b)=>b.parent_profile_id===a.id;
+    const spouseOf=(a,b)=>a.spouse_profile_id===b.id||b.spouse_profile_id===a.id;
+    const sex=(g,m,f,n)=>g==='male'?m:g==='female'?f:n;
+    const siblingWord=(viewer,target)=>{const older=isOlder(target,viewer);if(older===true)return vg==='male'?sex(tg,'형','누나','손위 형제자매') : sex(tg,'오빠','언니','손위 형제자매');if(older===false)return sex(tg,'남동생','여동생','동생');return '형제자매'};
+    if(spouseOf(v,t))return vg==='male'?'아내':'남편';
+    if(parentOf(t,v))return sex(tg,'아버지','어머니','부모님');
+    if(parentOf(v,t))return sex(tg,'아들','딸','자녀');
+    if(siblings(v,t))return siblingWord(v,t);
+    const vp=parents(v)[0],tp=parents(t)[0];
+    if(vp&&tp&&parentOf(tp,vp))return sex(tg,'할아버지','할머니','조부모');
+    if(vp&&tp&&parentOf(vp,tp))return sex(tg,'손자','손녀','손주');
+    // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
+    if(vp&&parents(t).some(x=>siblings(vp,x)))return sex(tg,vg==='female'?'외삼촌':'삼촌',vg==='female'?'이모':'고모','이모·삼촌');
+    if(parents(v).some(x=>siblings(x,t.parent_profile_id?byId.get(t.parent_profile_id):{})))return sex(tg,'조카','조카','조카');
+    if(vp&&tp&&parents(vp).some(x=>parents(tp).some(y=>x.id===y.id)))return '사촌';
+    // In-law relationships are derived by traversing the spouse edge.
+    const vs=spouses(v)[0],ts=spouses(t)[0];
+    if(vs&&siblings(vs,t))return vg==='male'?(sex(tg,'처남','처제','처가 형제자매')):(sex(tg,'시숙','시누이','시가 형제자매'));
+    if(ts&&siblings(v,ts))return vg==='male'?(sex(tg,'매형','형수','형제자매의 배우자')):(sex(tg,'제부','올케','형제자매의 배우자'));
+    if(vp&&ts&&siblings(vp,ts))return vg==='male'?(sex(tg,'매형','형부','부모 형제의 배우자')):'이모부·고모부';
+    if(vs&&tp&&siblings(vs,tp))return '장인·장모 또는 시부모';
+    if(vs&&parentOf(t,vs))return sex(tg,'조카','조카','조카');
+    if(ts&&parentOf(ts,v))return '장인·장모 또는 시부모';
+    if(vp&&parentOf(t,vp))return sex(tg,'사촌','사촌','사촌');
+    return t.relationship||'가족';
+  }
+  window.tanosieKinshipLabel=kinshipLabel;
   function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
   function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
   function quickEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
