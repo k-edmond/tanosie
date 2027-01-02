@@ -57,8 +57,8 @@
 
   // Relationship labels are calculated from the live family tree, never stored as per-person text.
   function kinBirthKey(p){
-    if(p.birthday_calendar_type==='lunar'&&p.birthday_year&&p.birthday_lunar_month&&p.birthday_lunar_day&&window.Lunar){
-      try{const s=window.Lunar.fromYmd(Number(p.birthday_year),p.birthday_is_leap_month?-Number(p.birthday_lunar_month):Number(p.birthday_lunar_month),Number(p.birthday_lunar_day)).getSolar();return s.getYear()*10000+s.getMonth()*100+s.getDay()}catch(e){}
+    if(p.birthday_calendar_type==='lunar'&&p.birthday_year&&p.birthday_lunar_month&&p.birthday_lunar_day){
+      try{if(window.Lunar){const s=window.Lunar.fromYmd(Number(p.birthday_year),p.birthday_is_leap_month?-Number(p.birthday_lunar_month):Number(p.birthday_lunar_month),Number(p.birthday_lunar_day)).getSolar();return s.getYear()*10000+s.getMonth()*100+s.getDay()}return Number(String(p.birthday_year).padStart(4,'0')+String(p.birthday_lunar_month).padStart(2,'0')+String(p.birthday_lunar_day).padStart(2,'0'))}catch(e){}
     }
     if(p.birthday){const d=String(p.birthday).slice(0,10).replace(/-/g,'');return Number(d)||null}
     return null;
@@ -67,7 +67,7 @@
   function kinshipLabel(viewerId,targetId,people){
     if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
     const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
-    const parents=p=>people.filter(x=>x.id===p.parent_profile_id);
+    const parents=p=>{const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
     const ancestorDistance=(desc,anc)=>{let cur=desc,depth=0;while(cur?.parent_profile_id&&depth<12){depth++;cur=byId.get(cur.parent_profile_id);if(cur?.id===anc.id)return depth}return 0};
     const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id);
     const vg=kinGender(v),tg=kinGender(t);
