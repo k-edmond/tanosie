@@ -151,7 +151,7 @@ async function loadData(){
  ]);
  for(const x of [it,iv,led])if(x.error)throw x.error;
  items=it.data||[];inventory=(iv.data||[]).map(x=>x.item_id);balance=(led.data||[]).reduce((a,x)=>a+Number(x.points||0),0);
- $('balance').textContent=readOnly?'가족 아바타':balance.toLocaleString()+' P';
+ $('balance').textContent=giftTarget?balance.toLocaleString()+' P':readOnly?'가족 아바타':balance.toLocaleString()+' P';
  equipped=profile.equipped_items||{};
  if(giftTarget){const {data:received,error}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',giftTarget.id);if(error)throw error;giftTarget.owned=(received||[]).map(x=>x.item_id);}
  renderAvatar();renderItems();
@@ -174,7 +174,7 @@ function renderItems(){
 }
 async function refreshAfterChange(){
  const {data:p,error}=await sb.from('family_profiles').select('avatar_model,equipped_items').eq('id',account.profile_id).single();if(error)throw error;profile={...profile,...p};equipped=p.equipped_items||{};
- const {data:iv,error:ie}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',account.profile_id);if(ie)throw ie;inventory=(iv||[]).map(x=>x.item_id);
+ const {data:iv,error:ie}=await sb.from('family_shop_inventory').select('item_id').eq('profile_id',profile.id);if(ie)throw ie;inventory=(iv||[]).map(x=>x.item_id);
  const {data:led,error:le}=await sb.from('points_ledger').select('points').eq('profile_id',account.profile_id);if(le)throw le;balance=(led||[]).reduce((a,x)=>a+Number(x.points||0),0);$('balance').textContent=balance.toLocaleString()+' P';
  renderAvatar();renderItems();
 }
