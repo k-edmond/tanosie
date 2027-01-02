@@ -67,13 +67,13 @@
   function kinshipLabel(viewerId,targetId,people){
     if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
     const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
-    const parents=p=>{const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id||y.spouse_profile_id===x.id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
+    const parents=p=>{if(!p)return [];const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id||y.spouse_profile_id===x.id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
     const ancestorDistance=(desc,anc)=>{let frontier=[desc],seen=new Set([desc.id]);for(let depth=1;depth<=12;depth++){frontier=frontier.flatMap(x=>parents(x)).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});if(frontier.some(x=>x.id===anc.id))return depth;if(!frontier.length)break}return 0};
     const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id||x.spouse_profile_id===p.id);
     const vg=kinGender(v),tg=kinGender(t);
     const isOlder=(a,b)=>{const x=kinBirthKey(a),y=kinBirthKey(b);return x&&y?x<y:null};
-    const siblings=(a,b)=>{const ap=parents(a).map(x=>x.id);return parents(b).some(x=>ap.includes(x.id))};
-    const parentOf=(a,b)=>parents(b).some(x=>x.id===a.id);
+    const siblings=(a,b)=>{if(!a||!b)return false;const ap=parents(a).map(x=>x.id);return parents(b).some(x=>ap.includes(x.id))};
+    const parentOf=(a,b)=>!!a&&!!b&&parents(b).some(x=>x.id===a.id);
     const spouseOf=(a,b)=>a.spouse_profile_id===b.id||b.spouse_profile_id===a.id;
     const sex=(g,m,f,n)=>g==='male'?m:g==='female'?f:n;
     const siblingWord=(viewer,target)=>{const older=isOlder(target,viewer);if(older===true)return vg==='male'?sex(tg,'형','누나','손위 형제자매') : sex(tg,'오빠','언니','손위 형제자매');if(older===false)return sex(tg,'남동생','여동생','동생');return '형제자매'};
