@@ -68,12 +68,12 @@
     if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
     const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
     const parents=p=>{const direct=people.filter(x=>x.id===p.parent_profile_id);const other=direct.flatMap(x=>people.filter(y=>y.id===x.spouse_profile_id||y.spouse_profile_id===x.id));return [...new Map([...direct,...other].map(x=>[x.id,x])).values()]};
-    const ancestorDistance=(desc,anc)=>{let cur=desc,depth=0;while(cur?.parent_profile_id&&depth<12){depth++;cur=byId.get(cur.parent_profile_id);if(cur?.id===anc.id)return depth}return 0};
+    const ancestorDistance=(desc,anc)=>{let frontier=[desc],seen=new Set([desc.id]);for(let depth=1;depth<=12;depth++){frontier=frontier.flatMap(x=>parents(x)).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});if(frontier.some(x=>x.id===anc.id))return depth;if(!frontier.length)break}return 0};
     const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id||x.spouse_profile_id===p.id);
     const vg=kinGender(v),tg=kinGender(t);
     const isOlder=(a,b)=>{const x=kinBirthKey(a),y=kinBirthKey(b);return x&&y?x<y:null};
     const siblings=(a,b)=>{const ap=parents(a).map(x=>x.id);return parents(b).some(x=>ap.includes(x.id))};
-    const parentOf=(a,b)=>b.parent_profile_id===a.id;
+    const parentOf=(a,b)=>parents(b).some(x=>x.id===a.id);
     const spouseOf=(a,b)=>a.spouse_profile_id===b.id||b.spouse_profile_id===a.id;
     const sex=(g,m,f,n)=>g==='male'?m:g==='female'?f:n;
     const siblingWord=(viewer,target)=>{const older=isOlder(target,viewer);if(older===true)return vg==='male'?sex(tg,'형','누나','손위 형제자매') : sex(tg,'오빠','언니','손위 형제자매');if(older===false)return sex(tg,'남동생','여동생','동생');return '형제자매'};
@@ -81,7 +81,7 @@
     if(parentOf(t,v))return sex(tg,'아버지','어머니','부모님');
     if(parentOf(v,t))return sex(tg,'아들','딸','자녀');
     const up=ancestorDistance(v,t),down=ancestorDistance(t,v);
-    if(up===2)return sex(tg,'할아버지','할머니','조부모');
+    if(up===2){const pathParent=parents(v).find(x=>ancestorDistance(x,t)===1);const side=kinGender(pathParent)==='female'?'외':'친';return tg==='male'?side+'할아버지':tg==='female'?side+'할머니':'조부모'}
     if(down===2)return sex(tg,'손자','손녀','손주');
     if(up>2)return sex(tg,'조상','조상','조상');
     if(down>2)return sex(tg,'후손','후손','후손');
@@ -90,21 +90,21 @@
     // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
     if(vp&&siblings(vp,t))return kinGender(vp)==='female'?sex(tg,'외삼촌','이모','외가 친족'):sex(tg,'삼촌','고모','친가 친족');
     const targetParent=t.parent_profile_id?byId.get(t.parent_profile_id):null;if(targetParent&&siblings(v,targetParent))return '조카';
-    if(vp&&tp&&parents(vp).some(x=>parents(tp).some(y=>x.id===y.id)))return '사촌';
+    if(vp&&tp&&siblings(vp,tp)){const older=isOlder(t,v),base=kinGender(vp)==='female'?'외사촌':'친사촌';if(older===true)return base+(vg==='male'?(tg==='male'?' 형':' 누나'):(tg==='male'?' 오빠':' 언니'));if(older===false)return base+' 동생';return base}
     // In-law relationships are derived by traversing the spouse edge.
     const vs=spouses(v)[0],ts=spouses(t)[0];
-    if(vs&&parentOf(t,vs))return tg==='female'?'시어머니':'시아버지';
+    if(vs&&parentOf(t,vs))return vg==='male'?(tg==='female'?'장모님':'장인어른'):(tg==='female'?'시어머니':'시아버지');
     const targetSpouse=spouses(t)[0];if(targetSpouse&&parentOf(v,targetSpouse))return tg==='female'?'며느리':'사위';
     if(vs&&siblings(vs,t))return vg==='male'?(sex(tg,'처남','처제','처가 형제자매')):(sex(tg,'시숙','시누이','시가 형제자매'));
     if(vs&&ts&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
     if(ts&&siblings(v,ts))return vg==='male'?(sex(tg,'매형','형수','형제자매의 배우자')):(sex(tg,'제부','올케','형제자매의 배우자'));
     if(vs&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
     if(vp&&parentOf(vp,ts||{}))return tg==='female'?'며느리':'사위';
-    if(vs&&siblings(vs,t.parent_profile_id?byId.get(t.parent_profile_id):{}))return vg==='male'?'조카며느리':'조카사위';
+    if(vs&&targetParent&&siblings(vs,targetParent))return vg==='male'?'처조카':'시조카';
     if(vp&&ts&&siblings(vp,ts)&&spouseOf(t,ts))return kinGender(vp)==='female'?'외숙모':'큰어머니·작은어머니';
     if(vp&&ts&&siblings(vp,ts))return kinGender(vp)==='female'?'이모부':'고모부';
     if(vs&&tp&&siblings(vs,tp))return '장인·장모 또는 시부모';
-    if(vs&&parentOf(t,vs))return sex(tg,'조카','조카','조카');
+    if(vs&&targetParent&&siblings(vs,targetParent))return '시조카';
     if(ts&&parentOf(ts,v))return '장인·장모 또는 시부모';
     if(vp&&parentOf(t,vp))return sex(tg,'사촌','사촌','사촌');
     return t.relationship||'가족';
