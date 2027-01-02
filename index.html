@@ -169,6 +169,7 @@ form.addEventListener('submit', async (e) => {
       throw new Error('계정 권한이 아직 등록되지 않았습니다. 관리자에게 문의하세요. · 账号权限尚未配置。');
     }
     if (account.role === 'family') {
+      await saveLoginIpLocation(account,data.user.id);
       const { error: checkinError } = await supabaseClient.rpc('family_daily_login_checkin');
       if (checkinError) console.error('Daily family check-in failed:', checkinError);
       if (account.profile_id && account.family_id) await promptDailyMood(account.profile_id, account.family_id);
