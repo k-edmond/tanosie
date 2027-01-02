@@ -68,7 +68,7 @@
     if(!viewerId||!targetId||viewerId===targetId)return viewerId===targetId?'나':'가족';
     const byId=new Map(people.map(p=>[p.id,p])),v=byId.get(viewerId),t=byId.get(targetId);if(!v||!t)return '가족';
     const parents=p=>people.filter(x=>x.id===p.parent_profile_id);
-    const children=id=>people.filter(x=>x.parent_profile_id===id);
+    const ancestorDistance=(desc,anc)=>{let cur=desc,depth=0;while(cur?.parent_profile_id&&depth<12){depth++;cur=byId.get(cur.parent_profile_id);if(cur?.id===anc.id)return depth}return 0};
     const spouses=p=>people.filter(x=>x.id===p.spouse_profile_id);
     const vg=kinGender(v),tg=kinGender(t);
     const isOlder=(a,b)=>{const x=kinBirthKey(a),y=kinBirthKey(b);return x&&y?x<y:null};
@@ -80,16 +80,21 @@
     if(spouseOf(v,t))return vg==='male'?'아내':'남편';
     if(parentOf(t,v))return sex(tg,'아버지','어머니','부모님');
     if(parentOf(v,t))return sex(tg,'아들','딸','자녀');
+    const up=ancestorDistance(v,t),down=ancestorDistance(t,v);
+    if(up===2)return sex(tg,'할아버지','할머니','조부모');
+    if(down===2)return sex(tg,'손자','손녀','손주');
+    if(up>2)return sex(tg,'조상','조상','조상');
+    if(down>2)return sex(tg,'후손','후손','후손');
     if(siblings(v,t))return siblingWord(v,t);
     const vp=parents(v)[0],tp=parents(t)[0];
-    if(vp&&tp&&parentOf(tp,vp))return sex(tg,'할아버지','할머니','조부모');
-    if(vp&&tp&&parentOf(vp,tp))return sex(tg,'손자','손녀','손주');
     // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
     if(vp&&siblings(vp,t))return sex(tg,vg==='female'?'외삼촌':'삼촌',vg==='female'?'이모':'고모','이모·삼촌');
     const targetParent=t.parent_profile_id?byId.get(t.parent_profile_id):null;if(targetParent&&siblings(v,targetParent))return '조카';
     if(vp&&tp&&parents(vp).some(x=>parents(tp).some(y=>x.id===y.id)))return '사촌';
     // In-law relationships are derived by traversing the spouse edge.
     const vs=spouses(v)[0],ts=spouses(t)[0];
+    if(vs&&parentOf(t,vs))return tg==='female'?'시어머니':'시아버지';
+    const targetSpouse=spouses(t)[0];if(targetSpouse&&parentOf(v,targetSpouse))return tg==='female'?'며느리':'사위';
     if(vs&&siblings(vs,t))return vg==='male'?(sex(tg,'처남','처제','처가 형제자매')):(sex(tg,'시숙','시누이','시가 형제자매'));
     if(vs&&ts&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
     if(ts&&siblings(v,ts))return vg==='male'?(sex(tg,'매형','형수','형제자매의 배우자')):(sex(tg,'제부','올케','형제자매의 배우자'));
@@ -101,7 +106,7 @@
     if(vs&&parentOf(t,vs))return sex(tg,'조카','조카','조카');
     if(ts&&parentOf(ts,v))return '장인·장모 또는 시부모';
     if(vp&&parentOf(t,vp))return sex(tg,'사촌','사촌','사촌');
-    return t.relationship||'가족';
+    const zh=window.tanosieI18n?.getLanguage?.()==='zh';if(zh){const z={'나':'我','가족':'家人','아내':'妻子','남편':'丈夫','아버지':'父亲','어머니':'母亲','아들':'儿子','딸':'女儿','자녀':'子女','형':'哥哥','누나':'姐姐','오빠':'哥哥','언니':'姐姐','남동생':'弟弟','여동생':'妹妹','형제자매':'兄弟姐妹','할아버지':'祖父','할머니':'祖母','조부모':'祖父母','손자':'孙子','손녀':'孙女','손주':'孙辈','삼촌':'叔叔','외삼촌':'舅舅','고모':'姑姑','이모':'姨妈','조카':'侄子/侄女','사촌':'表/堂兄弟姐妹','매형':'姐夫','형수':'嫂子','올케':'弟媳','제부':'妹夫','처남':'妻弟','처제':'妻妹','시누이':'大姑子/小姑子','시숙':'大伯子/小叔子','시매부':'姑姐夫','처남댁':'弟媳','며느리':'儿媳','사위':'女婿','시어머니':'婆婆','시아버지':'公公','조카며느리':'侄媳','조카사위':'侄女婿'};return z[label]||label;}return label;
   }
   window.tanosieKinshipLabel=kinshipLabel;
   function quickInitial(v){const s=String(v||'').trim();return s?Array.from(s).slice(-1)[0]:'?'}
