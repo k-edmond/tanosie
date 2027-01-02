@@ -85,13 +85,17 @@
     if(vp&&tp&&parentOf(tp,vp))return sex(tg,'할아버지','할머니','조부모');
     if(vp&&tp&&parentOf(vp,tp))return sex(tg,'손자','손녀','손주');
     // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
-    if(vp&&parents(t).some(x=>siblings(vp,x)))return sex(tg,vg==='female'?'외삼촌':'삼촌',vg==='female'?'이모':'고모','이모·삼촌');
-    if(parents(v).some(x=>siblings(x,t.parent_profile_id?byId.get(t.parent_profile_id):{})))return sex(tg,'조카','조카','조카');
+    if(vp&&siblings(vp,t))return sex(tg,vg==='female'?'외삼촌':'삼촌',vg==='female'?'이모':'고모','이모·삼촌');
+    const targetParent=t.parent_profile_id?byId.get(t.parent_profile_id):null;if(targetParent&&siblings(v,targetParent))return '조카';
     if(vp&&tp&&parents(vp).some(x=>parents(tp).some(y=>x.id===y.id)))return '사촌';
     // In-law relationships are derived by traversing the spouse edge.
     const vs=spouses(v)[0],ts=spouses(t)[0];
     if(vs&&siblings(vs,t))return vg==='male'?(sex(tg,'처남','처제','처가 형제자매')):(sex(tg,'시숙','시누이','시가 형제자매'));
+    if(vs&&ts&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
     if(ts&&siblings(v,ts))return vg==='male'?(sex(tg,'매형','형수','형제자매의 배우자')):(sex(tg,'제부','올케','형제자매의 배우자'));
+    if(vs&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
+    if(vp&&parentOf(vp,ts||{}))return tg==='female'?'며느리':'사위';
+    if(vs&&siblings(vs,t.parent_profile_id?byId.get(t.parent_profile_id):{}))return vg==='male'?'조카며느리':'조카사위';
     if(vp&&ts&&siblings(vp,ts))return vg==='male'?(sex(tg,'매형','형부','부모 형제의 배우자')):'이모부·고모부';
     if(vs&&tp&&siblings(vs,tp))return '장인·장모 또는 시부모';
     if(vs&&parentOf(t,vs))return sex(tg,'조카','조카','조카');
@@ -109,14 +113,15 @@
       if(!client)throw new Error('가족 정보를 불러올 수 없습니다.');
       const {data:sessionData}=await client.auth.getSession(),session=sessionData?.session;
       if(!session){location.href='index.html';return}
-      const [{data:p,error},{data:me}]=await Promise.all([
-        client.from('family_profiles').select('id,family_id,display_name,relationship,avatar_path,profile_intro,profile_visibility').eq('id',profileId).maybeSingle(),
-        client.from('app_users').select('profile_id,family_id').eq('user_id',session.user.id).maybeSingle()
+      const [{data:p,error},{data:me},{data:kinPeople}]=await Promise.all([
+        client.from('family_profiles').select('id,family_id,display_name,gender,relationship,avatar_path,profile_intro,profile_visibility,parent_profile_id,spouse_profile_id,birthday,birthday_calendar_type,birthday_is_leap_month,birthday_lunar_month,birthday_lunar_day,birthday_year').eq('id',profileId).maybeSingle(),
+        client.from('app_users').select('profile_id,family_id').eq('user_id',session.user.id).maybeSingle(),
+        client.from('family_profiles').select('id,gender,relationship,parent_profile_id,spouse_profile_id,birthday,birthday_calendar_type,birthday_is_leap_month,birthday_lunar_month,birthday_lunar_day,birthday_year')
       ]);
       if(error)throw error;if(!p)throw new Error('가족 프로필을 찾을 수 없습니다.');
       let avatar='';if(p.avatar_path){const {data:v}=await client.storage.from('family-board').createSignedUrl(p.avatar_path,3600);avatar=v?.signedUrl||''}
       const visibility=p.profile_visibility||{},self=me?.profile_id===p.id,zh=window.tanosieI18n?.getLanguage()==='zh';
-      const relation=visibility.relationship===false?'가족 구성원':(p.relationship||'가족 구성원');
+      const relation=visibility.relationship===false?'가족 구성원':(me?.profile_id&&window.tanosieKinshipLabel?window.tanosieKinshipLabel(me.profile_id,p.id,kinPeople||[]):(p.relationship||'가족 구성원'));
       const intro=p.profile_intro||'우리 가족의 소중한 구성원이에요.';const contextLine=contextText?' · '+quickEsc(contextText):'';
       const card=document.getElementById('tanosieQuickCard');
       card.innerHTML='<button class="qclose" type="button" aria-label="닫기">×</button><div class="qhead">'+(avatar?'<img class="qavatar" id="tanosieQuickAvatar" src="'+quickEsc(avatar)+'" alt="">':'<div class="qavatar" style="display:grid;place-items:center;font-size:30px;font-weight:900;color:#54734f">'+quickEsc(quickInitial(p.display_name))+'</div>')+'<div><div class="qname">'+quickEsc(p.display_name)+'</div><div class="qsub">'+quickEsc(relation)+contextLine+'</div></div></div><div class="qintro">'+quickEsc(intro)+'</div><div class="qactions"><a class="primary" href="profile.html?id='+encodeURIComponent(p.id)+'">👤 '+(zh?'查看资料':'정보 보기')+'</a><a href="social.html?to='+encodeURIComponent(p.id)+'#messages" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>💬 '+(zh?'发送消息':'메시지 보내기')+'</a><a href="fashion.html?gift='+encodeURIComponent(p.id)+'" '+(self?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🎁 '+(zh?'赠送礼物':'선물하기')+'</a><a href="fashion.html?profile='+encodeURIComponent(p.id)+'">👗 '+(self?(zh?'装扮我的形象':'내 아바타 꾸미기'):(zh?'查看穿搭':'아바타 구경하기'))+'</a><a href="#" id="tanosieQuickZoom" '+(!avatar?'aria-disabled="true" style="opacity:.4;pointer-events:none"':'')+'>🔍 '+(zh?'放大照片':'사진 크게 보기')+'</a></div>';
