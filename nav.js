@@ -88,7 +88,7 @@
     if(siblings(v,t))return siblingWord(v,t);
     const vp=parents(v)[0],tp=parents(t)[0];
     // A parent's sibling is an aunt/uncle; a sibling's child is a niece/nephew.
-    if(vp&&siblings(vp,t))return sex(tg,vg==='female'?'외삼촌':'삼촌',vg==='female'?'이모':'고모','이모·삼촌');
+    if(vp&&siblings(vp,t))return kinGender(vp)==='female'?sex(tg,'외삼촌','이모','외가 친족'):sex(tg,'삼촌','고모','친가 친족');
     const targetParent=t.parent_profile_id?byId.get(t.parent_profile_id):null;if(targetParent&&siblings(v,targetParent))return '조카';
     if(vp&&tp&&parents(vp).some(x=>parents(tp).some(y=>x.id===y.id)))return '사촌';
     // In-law relationships are derived by traversing the spouse edge.
@@ -101,7 +101,8 @@
     if(vs&&siblings(vs,ts)&&spouseOf(t,ts))return vg==='male'?'처남댁':'시매부';
     if(vp&&parentOf(vp,ts||{}))return tg==='female'?'며느리':'사위';
     if(vs&&siblings(vs,t.parent_profile_id?byId.get(t.parent_profile_id):{}))return vg==='male'?'조카며느리':'조카사위';
-    if(vp&&ts&&siblings(vp,ts))return vg==='male'?(sex(tg,'매형','형부','부모 형제의 배우자')):'이모부·고모부';
+    if(vp&&ts&&siblings(vp,ts)&&spouseOf(t,ts))return kinGender(vp)==='female'?'외숙모':'큰어머니·작은어머니';
+    if(vp&&ts&&siblings(vp,ts))return kinGender(vp)==='female'?'이모부':'고모부';
     if(vs&&tp&&siblings(vs,tp))return '장인·장모 또는 시부모';
     if(vs&&parentOf(t,vs))return sex(tg,'조카','조카','조카');
     if(ts&&parentOf(ts,v))return '장인·장모 또는 시부모';
