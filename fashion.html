@@ -146,7 +146,7 @@ async function loadData(){
  else if(readOnly){$('giftNotice').hidden=false;$('giftNotice').textContent='가족 아바타를 구경하고 착용 아이템을 확인하는 화면입니다.';}
  const [it,iv,led]=await Promise.all([
   sb.from('family_shop_items').select('*').eq('is_active',true).order('sort_order'),
-  sb.from('family_shop_inventory').select('item_id').eq('profile_id',account.profile_id),
+  sb.from('family_shop_inventory').select('item_id').eq('profile_id',profile.id),
   sb.from('points_ledger').select('points').eq('profile_id',account.profile_id)
  ]);
  for(const x of [it,iv,led])if(x.error)throw x.error;
